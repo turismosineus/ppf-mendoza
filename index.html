@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Prototipo navegable de PPF Mendoza: página web, app de clientes y panel interno.">
+</head><body>
+<title>PPF Mendoza Prototipo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Michroma&display=swap">
+<style>
+/* Layout: una barra de marca con tres vistas (web / app cliente / panel interno) que comparten los mismos datos. Look único oscuro: negro, plata y dorado del logo. */
+:root{
+  color-scheme:dark;
+  --ink:#0a0a0b; --panel:#131315; --panel2:#1b1b1f; --line:#2b2b31;
+  --silver:#dcdde1; --mute:#9092a0; --gold:#c9a45c; --gold-ink:#171004;
+  --ok:#62b98c; --warn:#e2ab4d; --bad:#dd5b52;
+  --f-brand:'Michroma','Eurostile','Arial Black',sans-serif;
+  --f-head:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Barlow','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink)}
+body{color:var(--silver);font:15px/1.5 var(--f-body);margin:0}
+h1,h2,h3,h4{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.03em;line-height:1.1;margin:0;text-wrap:balance;font-weight:600}
+h1{font-size:clamp(34px,6vw,60px);font-weight:700}
+h2{font-size:26px} h3{font-size:19px} h4{font-size:15px;color:var(--mute)}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px}
+.mute{color:var(--mute)} .gold{color:var(--gold)} .small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+.label{font-family:var(--f-brand);font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+
+/* barra de marca */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,10,11,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding-block:10px}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm-ppf{font-family:var(--f-brand);font-size:24px;transform:skewX(-14deg);transform-origin:left;color:#fff}
+.wm-ppf i{font-style:normal;color:var(--gold)}
+.wm-m{font-family:var(--f-brand);font-size:8px;letter-spacing:.52em;margin-top:3px}
+.seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);padding:4px;margin-left:auto;flex-wrap:wrap}
+.seg button{background:none;border:0;padding:7px 14px;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.06em;font-size:15px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+.demo{background:var(--panel2);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
+.demo .wrap{padding-block:7px;display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+
+/* piezas comunes */
+.btn{background:var(--gold);color:var(--gold-ink);border:0;padding:10px 18px;font-family:var(--f-head);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em}
+.btn.ghost{background:none;color:var(--silver);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.stripes{display:flex;gap:3px}
+.stripes span{flex:1;height:7px;transform:skewX(-32deg);background:var(--line)}
+.stripes span.d{background:var(--silver)} .stripes span.c{background:var(--gold)}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.bad{color:var(--bad);border-color:var(--bad)} .pill.ok{color:var(--ok);border-color:var(--ok)} .pill.warn{color:var(--warn);border-color:var(--warn)} .pill.gold{color:var(--gold);border-color:var(--gold)}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px}
+.grid{display:grid;gap:14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+input,select,textarea{background:var(--ink);border:1px solid var(--line);padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:60px}
+.tw{overflow-x:auto}
+tr.sel td{background:#1a1710}
+.link{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+tfoot td{border-bottom:0;padding-top:12px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--f-head);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--mute);font-size:13px}
+td.r,th.r{text-align:right}
+td input{width:120px;text-align:right;padding:5px 8px}
+.note{border-left:2px solid var(--gold);padding:2px 0 2px 12px;color:var(--mute);font-size:13.5px}
+.note b{color:var(--silver);font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--silver);color:var(--ink);padding:10px 16px;font-weight:600;z-index:50;max-width:calc(100% - 32px)}
+
+.live{gap:12px}
+.vivo{display:inline-flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ok)}
+.vivo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulso 1.6s ease-in-out infinite}
+@keyframes pulso{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.vivo::before{animation:none}}
+/* plano del taller */
+.plano{display:grid;grid-template-columns:1fr 1.5fr;grid-template-areas:"rec ." "lav trat" "box trat";gap:3px;font-size:11px}
+.plano div{border:1px solid var(--line);padding:8px 6px;text-align:center;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;justify-content:center;min-height:42px}
+.plano div.on{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600}
+
+/* web */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:#000;height:clamp(480px,56.25vw,740px);display:flex;align-items:flex-end}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12) brightness(1.08);animation:lightsOn 2.4s ease-out both}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 30% 45%,rgba(201,164,92,.5),rgba(201,164,92,.12) 55%,transparent 80%);mix-blend-mode:soft-light;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(10,10,11,.92) 100%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-block:0 36px}
+.hero h1{font-size:clamp(30px,5vw,54px);text-shadow:0 2px 24px #000}
+.hero p{max-width:56ch;margin-block:12px 20px;font-size:17px;color:var(--silver);text-shadow:0 1px 12px #000}
+@keyframes lightsOn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero video{animation:none}}
+.hero .stripes{max-width:260px;margin-bottom:22px}
+.hero .stripes span{height:9px}
+.sec{padding-block:44px;border-bottom:1px solid var(--line)}
+.sec>.wrap{display:grid;gap:22px}
+.packs{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.pack{display:flex;flex-direction:column;gap:10px}
+.pack ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px;flex:1}
+.pack .price{font-family:var(--f-head);font-size:28px;font-weight:700;color:#fff}
+details{border:1px solid var(--line);background:var(--panel)}
+summary{padding:12px 16px;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.05em;font-size:17px;font-weight:600;cursor:pointer}
+details ol{margin:0;padding:0 16px 16px 36px;color:var(--mute);columns:2 280px;column-gap:40px}
+details li{break-inside:avoid;margin-bottom:6px}
+details li b{color:var(--silver);font-weight:600}
+.two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
+
+/* app cliente */
+.appwrap{padding-block:28px;display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:32px;align-items:start}
+.phone{border:1px solid var(--line);background:var(--panel);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;min-height:660px}
+.phone-h{padding:16px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.phone-b{padding:18px;display:grid;gap:16px;flex:1;align-content:start}
+.tabs{display:flex;border-top:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:13px 4px;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--mute)}
+.tabs button[aria-pressed="true"]{color:var(--gold);box-shadow:inset 0 2px 0 var(--gold)}
+.opt{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:var(--ink);border:1px solid var(--line);padding:11px 12px;width:100%}
+.opt[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--ink);border:1px solid var(--line);padding:7px 11px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:18px 1fr;gap:10px;padding-bottom:10px;color:var(--mute);font-size:14px;position:relative}
+.tl li::before{content:"";width:10px;height:10px;border:1px solid var(--mute);transform:skewX(-20deg);margin:5px 0 0 3px}
+.tl li.d{color:var(--silver)} .tl li.d::before{background:var(--silver);border-color:var(--silver)}
+.tl li.c{color:#fff;font-weight:600} .tl li.c::before{background:var(--gold);border-color:var(--gold)}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.sum{display:grid;gap:6px;font-size:14px}
+
+/* panel */
+.panel{padding-block:22px;display:grid;gap:18px}
+.ptabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.ptabs button{background:none;border:0;padding:10px 14px;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:16px;color:var(--mute);white-space:nowrap}
+.ptabs button[aria-pressed="true"]{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.agenda{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.agenda{grid-template-columns:minmax(0,1fr)}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal i{font-style:normal;font-size:11px;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.06em;padding-bottom:2px}
+.cal button{min-height:62px;background:var(--ink);border:1px solid var(--line);color:var(--silver);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:6px;text-align:left}
+.cal button span{font-family:var(--f-head);font-size:16px}
+.cal button b{font-size:11px;font-weight:600;color:var(--gold);line-height:1.1}
+.cal button.pasado{opacity:.6}
+.cal button.hoy{border-color:var(--silver)}
+.cal button.hoy span::after{content:' hoy';font-size:10px;color:var(--mute);text-transform:uppercase}
+.cal button[aria-pressed="true"]{border-color:var(--gold);background:#1a1710;opacity:1}
+@media (max-width:520px){.cal button{min-height:48px;padding:4px}.cal button b{font-size:0}.cal button b::before{content:'●';font-size:10px}}
+.tlist{display:grid;gap:8px}
+.tcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--ink);border:1px solid var(--line);padding:12px;text-align:left;color:inherit;width:100%}
+button.tcard:hover{border-color:var(--gold)}
+.thora{font-family:var(--f-head);font-size:20px;color:#fff}
+.tinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tfin{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tfin .btn{pointer-events:none}
+@media (max-width:520px){.tcard{grid-template-columns:auto minmax(0,1fr)}.tfin{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}}
+.kpi b{display:block;font-family:var(--f-head);font-size:30px;color:#fff;font-weight:700;line-height:1.1}
+.kan{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));align-items:start}
+.col{display:grid;gap:10px;align-content:start}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--line);padding-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);padding:12px;display:grid;gap:8px}
+.card.mine{border-color:var(--gold)}
+.empty{border:1px dashed var(--line);padding:14px;color:var(--mute);font-size:13px;text-align:center}
+.car{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:340px}
+.car button{background:var(--ink);border:1px solid var(--line);padding:10px 4px;font-size:12px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.car button b{font-family:var(--f-head);font-size:16px;color:var(--gold)}
+.car button.m{border-color:var(--gold)}
+.car .sp{visibility:hidden}
+.checks{display:flex;flex-wrap:wrap;gap:8px 18px}
+.checks label{display:flex;gap:6px;align-items:center}
+.checks input{width:auto}
+.form{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+/* check-in en tablet */
+.chk{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.chk{grid-template-columns:minmax(0,1fr)}}
+.v3d{position:relative;aspect-ratio:4/3;max-width:100%;background:#0d0d0f;border:1px solid var(--line);touch-action:none;cursor:crosshair;overflow:hidden}
+.v3d canvas{display:block;width:100%;height:100%}
+.v3d-msg[hidden],.v3d-aviso[hidden]{display:none}
+.v3d-aviso{position:absolute;left:8px;right:8px;top:8px;margin:0;padding:6px 10px;background:rgba(0,0,0,.7);border:1px solid var(--warn);color:var(--warn);font-size:12px;z-index:2}
+.v3d-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);margin:0}
+.chk .chip{min-height:38px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.steps button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--line);padding:10px 12px;color:var(--mute);min-height:56px}
+.steps b{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1px solid currentColor;font-family:var(--f-head);flex:none}
+.steps span{display:flex;flex-direction:column;font-family:var(--f-head);text-transform:uppercase;letter-spacing:.04em;font-size:15px}
+.steps small{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:12px;color:var(--mute)}
+.steps .on button{border-top-color:var(--gold);color:#fff}
+.steps .on b{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.steps .done button{border-top-color:var(--gold);color:var(--silver)}
+@media (max-width:640px){.steps small{display:none}}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.ficha dt{color:var(--mute);font-size:13px}
+.ficha dd{margin:0;color:#fff}
+.cambiar{border:1px solid var(--line);background:var(--ink);padding:12px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:260px;overflow:auto}
+.mopt{background:var(--panel);border:1px solid var(--line);color:var(--silver);padding:10px;text-align:left;min-height:44px;display:flex;flex-direction:column;gap:2px}
+.mopt[aria-pressed="true"]{border-color:var(--gold);color:#fff}
+.mopt small{color:var(--gold);font-size:11px}
+.mopt[hidden],.mvacio[hidden]{display:none}
+.guia{margin:0;padding:10px 12px;background:var(--ink);border:1px solid var(--line);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.guia b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--gold-ink);font-size:13px}
+.navbtns{flex-wrap:wrap;gap:10px}
+.sw{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:2px}
+.dnum{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;background:var(--gold);color:var(--gold-ink);font-family:var(--f-head);font-weight:700;border-radius:50%;font-size:16px;flex:none}
+.dnum.pend{background:var(--silver)}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.dlist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.thumb{max-width:100%;max-height:170px;object-fit:cover;border:1px solid var(--line)}
+.thumb.sm{width:52px;height:52px}
+.sig{width:100%;height:150px;background:#f2f2f4;touch-action:none;border:1px solid var(--line);display:block}
+@media (max-width:820px){.appwrap{grid-template-columns:minmax(0,1fr)}.phone{min-height:0}.seg{margin-left:0;width:100%}.seg button{flex:1;padding-inline:6px}}
+/* web: animaciones al bajar */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal.in .packs>*{animation:subir .6s ease both}
+.reveal.in .packs>*:nth-child(2){animation-delay:.1s} .reveal.in .packs>*:nth-child(3){animation-delay:.2s} .reveal.in .packs>*:nth-child(4){animation-delay:.3s}
+@keyframes subir{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hero .stripes span{animation:raya .9s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
+.hero .stripes span:nth-child(2){animation-delay:.15s} .hero .stripes span:nth-child(3){animation-delay:.3s}
+@keyframes raya{from{transform:skewX(-32deg) scaleX(0)}to{transform:skewX(-32deg) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.reveal.in .packs>*,.hero .stripes span{animation:none}}
+/* web: contadores */
+.stats{padding-block:30px}
+.stat b{font-family:var(--f-head);font-size:clamp(30px,4vw,44px);color:#fff}
+.stat>span{font-family:var(--f-head);font-size:22px;color:var(--gold);margin-left:2px}
+.stat p{margin:2px 0 0}
+/* web: cotizador PPF */
+.cot{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.cot{grid-template-columns:minmax(0,1fr)}}
+.web3d{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 60%,#1c1d22,#0b0b0d 70%)}
+.cot-on{position:relative;z-index:1}
+.cotl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:240px;overflow:auto}
+.cotl li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:6px}
+.cotl li>span:first-child{display:flex;gap:8px;align-items:center}
+.cotl .dnum{min-width:22px;height:22px;font-size:13px}
+.tot{border-top:1px solid var(--line);padding-top:10px}
+.tot b{font-family:var(--f-head);font-size:28px;color:var(--gold)}
+/* web: panel para rayar (PPF autorregenerable) */
+.ppfdemo{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:800px){.ppfdemo{grid-template-columns:minmax(0,1fr)}}
+.rpanel{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:14px;cursor:crosshair;touch-action:none;
+  background:radial-gradient(ellipse 60% 40% at 28% 22%,rgba(255,255,255,.22),transparent 60%),radial-gradient(ellipse 90% 60% at 80% 120%,rgba(201,164,92,.18),transparent 60%),linear-gradient(160deg,#20232b 0%,#0b0c10 55%,#15171d 100%)}
+.rpanel::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.14) 45%,transparent 60%);transform:translateX(-100%);animation:brillo 5s ease-in-out infinite;pointer-events:none}
+@keyframes brillo{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.rpanel canvas{position:absolute;inset:0;width:100%;height:100%}
+.rhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:600 12px var(--f-head);text-transform:uppercase;letter-spacing:.1em;color:var(--silver);background:rgba(0,0,0,.5);padding:6px 12px;border-radius:999px;pointer-events:none;animation:latir 2s ease-in-out infinite}
+.rhint[hidden]{display:none}
+@keyframes latir{50%{opacity:.45}}
+.rheat{position:absolute;inset:-20%;background:radial-gradient(circle at 50% 50%,rgba(255,170,60,.45),rgba(255,120,30,.15) 40%,transparent 65%);opacity:0;pointer-events:none}
+.rpanel.calor .rheat{animation:calor 2.2s ease-in-out}
+@keyframes calor{0%{opacity:0;transform:translateX(-35%)}40%{opacity:1}100%{opacity:0;transform:translateX(35%)}}
+@media (prefers-reduced-motion:reduce){.rpanel::before,.rhint{animation:none}}
+.demo-txt{font-size:18px;margin:0;min-height:2.6em}
+.benef{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.benef li{display:grid;gap:2px;padding-left:16px;border-left:2px solid var(--gold)}
+.benef span{color:var(--mute);font-size:14px}
+/* web: antes y después */
+.ba{position:relative;width:100%;margin-inline:auto;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);background:#000;user-select:none}
+.ba img,.ba canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ba #ba-a{clip-path:inset(0 50% 0 0)}
+.ba-h{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--gold);transform:translateX(-1px);pointer-events:none}
+.ba-h::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--gold);color:var(--gold-ink);font:700 14px var(--f-head);padding:8px 10px;border-radius:999px;white-space:nowrap}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.ba-l,.ba-r{position:absolute;top:12px;font:600 12px var(--f-head);text-transform:uppercase;letter-spacing:.08em;background:rgba(0,0,0,.6);padding:4px 10px;pointer-events:none}
+.ba-l{left:12px} .ba-r{right:12px;color:var(--gold)}
+/* web: galería */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.gcard{margin:0;background:var(--panel);border:1px solid var(--line)}
+.gimg{aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(160deg,#1d1e23,#0c0c0e);color:#2c2e35;font-size:11px}
+.gimg svg{width:70%;color:#3a3d46} .gimg span{color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+.gcard figcaption{display:flex;flex-direction:column;gap:2px;padding:10px}
+/* web: certificado de garantía */
+.cert{border:1px solid var(--gold);background:linear-gradient(160deg,#17150f,var(--panel) 60%);padding:16px;display:grid;gap:14px}
+.cert-h{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.cert-h h3{margin:4px 0 8px}
+.qr{background:#fff;padding:6px;flex:none;line-height:0}
+.qr canvas{width:112px;height:112px;display:block!important}
+.qr img{display:none!important}
+.mant{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.mant li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mant li.ok span:last-child{color:var(--ok)}
+/* web: reseñas y WhatsApp */
+.rev{margin:0;display:grid;gap:8px} .rev p{margin:0}
+.wa{position:fixed;right:18px;bottom:18px;z-index:40;width:56px;height:56px;border-radius:50%;border:0;background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(0,0,0,.5);cursor:pointer}
+.wa svg{width:30px;height:30px}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="wm"><span class="wm-ppf">P<i>P</i>F</span><span class="wm-m">MENDOZA</span></div>
+  <nav class="seg" aria-label="Vistas del prototipo">
+    <button data-act="view" data-v="web">Página web</button>
+    <button data-act="view" data-v="app">App cliente</button>
+    <button data-act="view" data-v="panel">Panel interno</button>
+  </nav>
+</div></header>
+<div class="demo"><div class="wrap"><span>Prototipo navegable. Precios, clientes, empleados y vehículos son datos de ejemplo.</span><span>Las tres vistas comparten los mismos datos: lo que cambia en una se ve en las otras.</span></div></div>
+<main id="root"></main>
+<div id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const $ = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const $u = n => '$ ' + n.toLocaleString('es-AR',{maximumFractionDigits:n<10?2:0});
+const UN = {ml:'ml',u:'unidad',m:'metro',g:'g'};
+const cUnit = p => p.precio/(p.pres||1);
+const insumos = s => Object.entries(S.recetas[s.id]||{}).reduce((a,[k,q])=>{ const p=S.prods.find(x=>x.id===k); return a+(p?q*cUnit(p):0); },0);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const Z = {rec:{n:'Recepción',cap:1}, lav:{n:'Zona de lavado',cap:1}, box:{n:'Box PPF / Pulidos',cap:1}, trat:{n:'Zona de tratamientos',cap:3}, ent:{n:'Entrega',cap:null}};
+const EXT = [['Recepción e inspección','rec'],['Pre-lavado con foam','lav'],['Ruedas y pasarruedas','lav'],['Lavado de carrocería','lav'],['Descontaminado químico y clay bar','lav'],['Secado técnico','lav']];
+const INT_FULL = [['Aspirado profundo y soplado','trat'],['Limpieza de techo','trat'],['Torpedo, consola y paneles','trat'],['Tapizados y alfombras','trat'],['Cinturones de seguridad','trat'],['Secado e higienización','trat'],['Nutrición y acondicionado','trat'],['Vidrios y detalles finales','trat']];
+const INT_BASIC = [['Aspirado y cepillado de tapizados','trat'],['Acondicionado de plásticos','trat'],['Vidrios y detalles finales','trat']];
+const FIN = [['Control de calidad','ent'],['Listo para retirar','ent']];
+const STAGES = {
+  gold:[...EXT,['Abrillantado de pintura','box'],...INT_BASIC,...FIN],
+  platino:[...EXT,['Corrección de pintura','box'],['Tratamiento acrílico','box'],...INT_FULL,...FIN],
+  diamond:[...EXT,['Corrección de pintura','box'],['Ceramic coating','box'],['Curado del cerámico','box'],...INT_FULL,['Llantas y ópticas','trat'],...FIN],
+  ppf:[...EXT,['Pulido de refinado','box'],['Limpieza de bordes con IPA','box'],['Corte de moldes','box'],['Montaje y posicionamiento','box'],['Espatulado y fijación','box'],['Sellado de bordes','box'],['Curado 12 a 24 h','box'],...FIN]
+};
+const TIPOS = ['Picadura','Rayón','Raspón','Abollón','Pintura saltada','Marcas de lavado','Pieza rota','Pieza faltante','Vidrio astillado','Llanta rayada','Otro'];
+const SEVS = ['Leve','Media','Grave'];
+const COLORES = [['Negro','#0b0b0c',0x050506],['Gris','#6b6e75',0x55585e],['Blanco','#e9e9ec',0xd9dadd],['Rojo','#8e1b1b',0x6e0d0d],['Azul','#1d2f5c',0x13224a]];
+const VEHS = [['sedan','Auto con cola','Sedán'],['hatch','Auto sin cola','Hatchback'],['suv','SUV','Todoterreno'],['pickup','Camioneta con caja','Pick-up'],['van','Van','Utilitario'],['moto','Moto','Motocicleta']];
+const vehN = k => (VEHS.find(v=>v[0]===k)||VEHS[0])[1];
+// Modelos 3D realistas (Sketchfab). match: marca/modelo que lo usa como exacto. front: hacia dónde mira el archivo original.
+const MODELOS = {
+  hilux:{n:'Toyota Hilux', tipo:'pickup', files:['hilux0','hilux1','hilux2'], front:'+z', paint:/^carpaint$/, match:/hilux/, credit:'“Toyota Hilux Revo Prerunner 2021” por Asadawut.Kaewma · CC BY 4.0'},
+  punto:{n:'Fiat Punto', tipo:'hatch', front:'+z', len:4.03, paint:/pintura|frontcolor/i, window:/^carro_vidros(_1)?$/i, match:/punto/, credit:'“2011 Fiat Punto” por tonielpro520 · CC BY 4.0'},
+  grcorolla:{n:'Toyota GR Corolla', tipo:'hatch', front:'-x', len:4.41, paint:/^paint$/, window:/^(glass|window_black)$/, match:/gr ?corolla/, credit:'“2023 Toyota GR Corolla” por XENVOR creations · CC BY 4.0'},
+  corolla:{n:'Toyota Corolla', tipo:'sedan', front:'+z', len:4.62, paint:/^main_paint$/, window:/^Material$/, match:/corolla/, credit:'“2014 Toyota Corolla E180 EU” por Armored Wave · CC BY 4.0'},
+  virtus:{n:'VW Virtus', tipo:'sedan', front:'-z', len:4.56, paint:/^primary$/, steel:/^seatbelt_holder_part/, window:/^glass$/, match:/virtus/, credit:'“2022 Volkswagen Virtus GT” por BHP3D · CC BY 4.0'},
+  yaris:{n:'Toyota Yaris', tipo:'sedan', front:'+z', ds:true, len:4.3, paint:/^BoraVR6$/, window:/^1$/, match:/yaris/, credit:'“Toyota Yaris Sedan” por blender aboba · CC BY 4.0'},
+  amarok:{n:'VW Amarok', tipo:'pickup', front:'+z', len:5.25, paint:/^(phong5|dorr_R)$/, window:/^glass$/, match:/amarok/, credit:'“2017 Volkswagen Amarok V6” por 007 · CC BY 4.0'},
+  ranger:{n:'Ford Ranger', tipo:'pickup', files:['ranger0','ranger1'], front:'+z', len:5.37, paint:/^carpaint$/, steel:/^(black_rim|Material__34)$/, window:/^(clearglass|windows_glass)$/, match:/ranger/, credit:'“Ford Ranger Next-Gen 2023 Sport” por Asadawut.Kaewma · CC BY 4.0'},
+  frontier:{n:'Nissan Frontier', tipo:'pickup', files:['frontier0','frontier1','frontier2'], front:'+z', len:5.32, paint:/Gun_Metallic$/, plastic:/Trims$/, window:/_Windows$/, match:/frontier|navara/, credit:'“2022 Nissan Frontier” por David_Holiday · CC BY 4.0'},
+  compass:{n:'Jeep Compass', tipo:'suv', front:'+z', len:4.4, paint:/^00_-_BODY$/, window:/^00_-_(WINDOW|DARK_GLASS|CLEAR_GLASS)$/, match:/compass/, credit:'“Jeep Compass 2021” por fazt.3ds · CC BY 4.0'},
+  tiguan:{n:'VW Tiguan', tipo:'suv', front:'+z', len:4.49, paint:/^Paint_Color$/, window:/^Index_0_2(_SS)?$/, match:/tiguan/, credit:'“Volkswagen Tiguan 2020” por ItsDiyor · CC BY 4.0'},
+  r3:{n:'Yamaha YZF-R3', tipo:'moto', front:'+x', len:2.09, paint:/^mat_livery/, window:/^mat_glass(tint)?634/, match:/\br3\b|yzf/, credit:'“2019 Yamaha YZF-R3” por dragos12_ · CC BY 4.0'}
+};
+const MODELO_DEF = {sedan:'corolla', pickup:'hilux', hatch:'punto', van:'g:van', suv:'compass', moto:'r3'};
+Object.assign(MODELOS.ranger,{files:['ranger_0','ranger_1','ranger_2','ranger_3','ranger_4']}); Object.assign(MODELOS.compass,{files:['compass_0','compass_1','compass_2','compass_3']}); Object.assign(MODELOS.tiguan,{files:['tiguan_0','tiguan_1']}); Object.assign(MODELOS.hilux,{files:['hilux_0','hilux_1','hilux_2','hilux_3','hilux_4','hilux_5','hilux_6']}); Object.assign(MODELOS.yaris,{files:['yaris_0','yaris_1']}); Object.assign(MODELOS.grcorolla,{files:['grcorolla_0','grcorolla_1','grcorolla_2']}); Object.assign(MODELOS.punto,{files:['punto_0']}); Object.assign(MODELOS.corolla,{files:['corolla_0']}); Object.assign(MODELOS.r3,{files:['r3_0','r3_1']}); Object.assign(MODELOS.virtus,{files:['virtus_0','virtus_1','virtus_2']}); Object.assign(MODELOS.frontier,{files:['frontier_0','frontier_1','frontier_2','frontier_3','frontier_4','frontier_5','frontier_6','frontier_7','frontier_8']}); Object.assign(MODELOS.amarok,{files:['amarok_0','amarok_1']}); 
+const modeloPara = (veh, tipo) => { const v=(veh||'').toLowerCase(); const k=Object.keys(MODELOS).find(k=>MODELOS[k].match.test(v)); return k || MODELO_DEF[tipo] || 'g:'+tipo; };
+
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const diaL = d => d.toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});
+function nextDays(n){
+  const out=[], d=new Date(); d.setDate(d.getDate()+1);
+  while(out.length<n){ if(d.getDay()!==0) out.push([diaL(d),iso(d)]); d.setDate(d.getDate()+1); }
+  return out;
+}
+const ND = nextDays(6), DAYS = ND.map(x=>x[0]), DAYK = ND.map(x=>x[1]), HOURS = ['09:00','11:00','14:00','16:00'];
+const HOY = {l:diaL(new Date()), k:iso(new Date())};
+
+const S = {
+  view:'web', appTab:'inicio', panelTab:'turnos', senaPct:30, costoHora:9000,
+  services:[
+    {id:'gold',name:'Pack Gold',tag:'Brillo intenso y limpieza interior',precio:180000,insumos:28000,horas:5,dias:1,gar:'',items:['Abrillantado de pintura','Protección contra contaminantes','Lavado de carrocería a detalle','Aspirado completo y cepillado de tapizados','Acondicionado de plásticos interiores']},
+    {id:'platino',name:'Pack Platino',tag:'Corrección de pintura y protección duradera',precio:420000,insumos:75000,horas:12,dias:2,gar:'Hasta 1 año',items:['Tratamiento acrílico para corrección de pintura','Protección contra contaminantes y rayos UV','Lavado de carrocería a detalle','Limpieza detallada de tablero y paneles','Lavado profundo de pisos, moqueta y techo']},
+    {id:'diamond',name:'Pack Diamond',tag:'Tope de gama y protección integral',precio:890000,insumos:190000,horas:22,dias:3,gar:'Hasta 3 años',items:['Tratamiento cerámico (ceramic coating)','Máxima barrera contra contaminantes y UV','Lavado de tapizados con extractor','Nutrición de tableros y paneles','Llantas a detalle y pulido de ópticas']},
+    {id:'ppf',name:'PPF',tag:'Película de protección de pintura',precio:2400000,insumos:1100000,horas:28,dias:4,gar:'',items:['Lavado y descontaminado profundo','Pulido de refinado previo','Corte a medida sobre la película','Bordes remetidos, instalación invisible','Curado de 12 a 24 h en ambiente controlado']}
+  ],
+  orders:[
+    {id:1,cli:'Vos',veh:'Toyota Hilux SRX',pat:'AE 482 KD',svc:'platino',stage:10,mine:true,sena:126000,check:{danos:[{zona:'Paragolpes delantero',tipo:'Picadura',sev:'Leve',nota:'Picaduras de piedra en la parte baja'},{zona:'Puerta der.',tipo:'Rayón',sev:'Media',nota:''}]}},
+    {id:2,cli:'Carolina M.',veh:'VW Amarok V6',pat:'AF 910 LT',svc:'diamond',stage:3,sena:267000},
+    {id:3,cli:'Julián P.',veh:'Ford Ranger Limited',pat:'AG 205 RB',svc:'ppf',stage:9,sena:720000},
+    {id:4,cli:'Sofía G.',veh:'Peugeot 208',pat:'AD 771 XC',svc:'gold',stage:0,sena:54000}
+  ],
+  turnos:[
+    {id:1,cli:'Ramiro T.',veh:'BMW 320i',tipo:'sedan',pat:'AC 338 MN',svc:'diamond',dia:DAYS[0],hora:'09:00',sena:267000,estado:'Confirmado'},
+    {id:2,cli:'Lucía F.',veh:'Jeep Compass',tipo:'suv',pat:'AE 119 ZP',svc:'gold',dia:DAYS[0],hora:'14:00',sena:54000,estado:'Confirmado'},
+    {id:3,cli:'Esteban V.',veh:'Audi Q5',tipo:'suv',pat:'AF 654 HJ',svc:'ppf',dia:DAYS[2],hora:'09:00',sena:720000,estado:'Confirmado'},
+    {id:4,cli:'Martina L.',veh:'Peugeot Partner',tipo:'van',pat:'AD 402 FS',svc:'gold',dia:DAYS[1],hora:'11:00',sena:54000,estado:'Confirmado'},
+    {id:5,cli:'Diego R.',veh:'Toyota Hilux',tipo:'pickup',pat:'AG 118 PL',svc:'platino',dia:DAYS[1],hora:'14:00',sena:126000,estado:'Confirmado'},
+    {id:6,cli:'Paula S.',veh:'Fiat Argo',tipo:'hatch',pat:'AE 873 TW',svc:'gold',dia:DAYS[2],hora:'14:00',sena:54000,estado:'Confirmado'},
+    {id:7,cli:'Nicolás B.',veh:'Fiat Toro Volcano',tipo:'pickup',pat:'AF 377 KD',svc:'diamond',dia:DAYS[3],hora:'09:00',sena:267000,estado:'Confirmado'},
+    {id:8,cli:'Tomás A.',veh:'Toyota GR Corolla',tipo:'hatch',pat:'AH 051 GR',svc:'ppf',dia:DAYS[3],hora:'14:00',sena:720000,estado:'Confirmado'},
+    {id:9,cli:'Logística Andes',veh:'Toyota Hiace',tipo:'van',pat:'AE 640 VN',svc:'gold',dia:DAYS[4],hora:'11:00',sena:54000,estado:'Confirmado'},
+    {id:10,cli:'Carolina M.',veh:'Honda CR-V',tipo:'suv',pat:'AH 220 CV',svc:'platino',dia:DAYS[4],hora:'14:00',sena:126000,estado:'Confirmado'},
+    {id:11,cli:'Federico P.',veh:'Volkswagen Virtus',tipo:'sedan',pat:'AG 905 VT',svc:'diamond',dia:DAYS[5],hora:'09:00',sena:267000,estado:'Confirmado'},
+    {id:12,cli:'Agustín C.',veh:'Ford Ranger',tipo:'pickup',pat:'AF 118 RG',svc:'platino',dia:DAYS[5],hora:'14:00',sena:126000,estado:'Confirmado'},
+    {id:13,cli:'Julieta N.',veh:'Yamaha R3',tipo:'moto',pat:'A 123 BCD',svc:'ppf',dia:DAYS[5],hora:'16:00',sena:720000,estado:'Confirmado'}
+  ],
+  caja:[
+    {t:'Seña',d:'Toyota Hilux SRX · Pack Platino',m:126000},{t:'Seña',d:'VW Amarok V6 · Pack Diamond',m:267000},
+    {t:'Seña',d:'Ford Ranger Limited · PPF',m:720000},{t:'Seña',d:'Peugeot 208 · Pack Gold',m:54000},
+    {t:'Seña',d:'BMW 320i · Pack Diamond',m:267000},{t:'Seña',d:'Jeep Compass · Pack Gold',m:54000},{t:'Seña',d:'Audi Q5 · PPF',m:720000},
+    {t:'Seña',d:'Peugeot Partner · Pack Gold',m:54000},{t:'Seña',d:'Toyota Hilux · Pack Platino',m:126000},{t:'Seña',d:'Fiat Argo · Pack Gold',m:54000}
+  ],
+  emps:[
+    {n:'Empleado 1',rol:'Recepción e inspección',z:'rec',sueldo:900000},
+    {n:'Empleado 2',rol:'Lavado y descontaminado',z:'lav',sueldo:850000},
+    {n:'Empleado 3',rol:'Instalador PPF / pulidor',z:'box',sueldo:1300000},
+    {n:'Empleado 4',rol:'Detailer de interiores',z:'trat',sueldo:950000}
+  ],
+  fijos:[{n:'Alquiler del local',m:1200000},{n:'Luz, agua y gas',m:350000},{n:'Insumos generales',m:250000},{n:'Sistema, internet y seguros',m:180000}],
+  // Inventario: cada producto tiene presentación (cantidad que trae), precio de esa presentación y stock en presentaciones.
+  prods:[
+    {id:'shampoo',n:'Shampoo pH neutro',cat:'Lavado',u:'ml',pres:5000,precio:38000,stock:3,min:1},
+    {id:'foam',n:'Prelavado espuma activa',cat:'Lavado',u:'ml',pres:5000,precio:42000,stock:2,min:1},
+    {id:'ferrico',n:'Descontaminante férrico',cat:'Lavado',u:'ml',pres:1000,precio:28000,stock:4,min:2},
+    {id:'arcilla',n:'Barra de arcilla',cat:'Lavado',u:'u',pres:1,precio:22000,stock:3,min:2},
+    {id:'llantas',n:'Limpiador de llantas',cat:'Lavado',u:'ml',pres:1000,precio:18000,stock:3,min:1},
+    {id:'neum',n:'Acondicionador de neumáticos',cat:'Lavado',u:'ml',pres:1000,precio:20000,stock:2,min:1},
+    {id:'corte',n:'Compuesto de corte',cat:'Pulido',u:'ml',pres:1000,precio:65000,stock:2,min:1},
+    {id:'acabado',n:'Pulidor de acabado',cat:'Pulido',u:'ml',pres:1000,precio:60000,stock:2,min:1},
+    {id:'pads',n:'Pad de pulido',cat:'Pulido',u:'u',pres:1,precio:18000,stock:8,min:4},
+    {id:'acril',n:'Sellador acrílico',cat:'Protección',u:'ml',pres:500,precio:55000,stock:3,min:1},
+    {id:'ceram',n:'Coating cerámico (kit)',cat:'Protección',u:'ml',pres:50,precio:180000,stock:4,min:2},
+    {id:'film',n:'Film PPF (rollo 1,52 m)',cat:'PPF',u:'m',pres:15,precio:1900000,stock:1.4,min:1},
+    {id:'slip',n:'Solución de instalación PPF',cat:'PPF',u:'ml',pres:1000,precio:12000,stock:3,min:1},
+    {id:'apc',n:'Limpiador multiuso interior',cat:'Interior',u:'ml',pres:5000,precio:30000,stock:2,min:1},
+    {id:'plast',n:'Acondicionador de plásticos',cat:'Interior',u:'ml',pres:1000,precio:25000,stock:3,min:1},
+    {id:'cuero',n:'Limpiador e hidratante de cuero',cat:'Interior',u:'ml',pres:500,precio:32000,stock:2,min:1},
+    {id:'tapiz',n:'Shampoo para tapizados',cat:'Interior',u:'ml',pres:5000,precio:34000,stock:1,min:1},
+    {id:'micro',n:'Paño de microfibra',cat:'Accesorios',u:'u',pres:1,precio:4500,stock:40,min:20}
+  ],
+  // Receta: cantidad de cada producto (en su unidad) que usa un servicio.
+  recetas:{
+    gold:{shampoo:80,foam:150,llantas:60,neum:50,acabado:60,pads:.2,apc:200,plast:50,micro:2},
+    platino:{shampoo:80,foam:150,ferrico:150,arcilla:.2,llantas:60,neum:50,corte:120,acabado:80,pads:.5,acril:60,apc:300,plast:80,cuero:60,micro:4},
+    diamond:{shampoo:80,foam:150,ferrico:150,arcilla:.25,llantas:60,neum:50,corte:150,acabado:100,pads:.6,ceram:30,apc:300,plast:80,cuero:80,tapiz:400,micro:6},
+    ppf:{shampoo:80,foam:150,ferrico:150,arcilla:.25,acabado:60,pads:.3,film:7,slip:300,micro:4}
+  },
+  costTab:'servicios', recSel:'gold',
+  bk:{step:1,svc:null,tipo:null,marca:'',modelo:'',pat:'',dia:null,hora:null},
+  ing:{turno:null,chk:{},danos:[],pend:null},
+  cal:{mes:HOY.k.slice(0,7), sel:HOY.k},
+  entregados:0, nid:300
+};
+// Fechas de ejemplo: cada turno lleva su fecha (f, AAAA-MM-DD) para el calendario del panel.
+S.turnos.forEach(t=>t.f=DAYK[DAYS.indexOf(t.dia)]);
+[[2,'09:00'],[5,'11:00'],[13,'16:00']].forEach(([id,h])=>{ const t=S.turnos.find(x=>x.id===id); t.dia=HOY.l; t.f=HOY.k; t.hora=h; });
+S.orders.forEach((o,i)=>{ const d=new Date(); d.setDate(d.getDate()-[6,3,8,1][i]); if(d.getDay()===0) d.setDate(d.getDate()-1);
+  S.turnos.push({id:200+i,cli:o.cli,veh:o.veh,tipo:/208/.test(o.veh)?'hatch':'pickup',pat:o.pat,svc:o.svc,dia:diaL(d),f:iso(d),hora:'09:00',sena:o.sena,estado:'En taller',mine:o.mine}); });
+(()=>{ const vs=[['Toyota Corolla','sedan'],['VW Amarok','pickup'],['Fiat Cronos','sedan'],['Jeep Compass','suv'],['Peugeot 208','hatch'],['Toyota Hilux','pickup'],['VW Tiguan','suv'],['Ford Ranger','pickup'],['Renault Kangoo','van'],['Chevrolet Onix','hatch']],
+    cl=['Martín R.','Laura B.','Pablo D.','Ana S.','Gonzalo F.','Valeria T.','Hernán L.','Cecilia M.','Diego A.','Rocío P.'], sv=['gold','platino','gold','diamond','gold','ppf','platino'];
+  let n=0; const d=new Date(); d.setDate(1);
+  for(; iso(d)<HOY.k; d.setDate(d.getDate()+1)){ if(d.getDay()===0) continue;
+    for(let j=0;j<[2,1,3,0,2,1,2][d.getDate()%7];j++,n++){ const v=vs[n%vs.length];
+      S.turnos.push({id:100+n,cli:cl[(n*3)%cl.length],veh:v[0],tipo:v[1],pat:'A'+String.fromCharCode(66+n%20)+' '+(100+n*37%900)+' '+String.fromCharCode(70+n%15)+'Z',svc:sv[n%sv.length],dia:diaL(d),f:iso(d),hora:HOURS[j],sena:0,estado:'Entregado'}); } }
+})();
+const svc = id => S.services.find(s => s.id === id);
+const stg = o => STAGES[o.svc][o.stage];
+const sena = s => s.precio * S.senaPct / 100;
+// Medios de cobro y a qué cuenta va cada uno.
+const MEDIOS = [['efectivo','Efectivo','Caja del local'],['transf','Transferencia','Cuenta bancaria'],['mp','Mercado Pago','Cuenta de Mercado Pago'],['tarjeta','Tarjeta','Posnet (acredita en banco)']];
+const medN = k => (MEDIOS.find(m=>m[0]===k)||MEDIOS[0])[1];
+// Movimientos de caja de ejemplo: señas (Mercado Pago, desde la app), saldos al entregar y algunos gastos.
+(()=>{ const out=[], dd=(k,n)=>{ const d=new Date(k+'T12:00'); d.setDate(d.getDate()-n); return iso(d); }, hs=['09:20','10:45','12:10','15:30','17:05','18:40'];
+  let n=0;
+  S.turnos.forEach(t=>{ const s=svc(t.svc); if(!s) return; const sf=t.f<=HOY.k?dd(t.f,3+n%3):dd(HOY.k,n%4);
+    out.push({f:sf,h:hs[n%6],t:'Seña',d:t.veh+' · '+s.name,m:sena(s),med:'mp'});
+    if(t.estado==='Entregado') out.push({f:t.f,h:hs[(n+3)%6],t:'Saldo',d:t.veh+' · '+s.name,m:s.precio-sena(s),med:['efectivo','transf','tarjeta','transf','mp','efectivo','tarjeta'][n%7]});
+    n++; });
+  const d=new Date(); d.setDate(1);
+  for(; iso(d)<=HOY.k; d.setDate(d.getDate()+1)){ const k=iso(d), w=d.getDay(); if(!w) continue;
+    if(w===1) out.push({f:k,h:'10:00',t:'Gasto',d:'Compra de insumos al proveedor',m:185000,med:'transf'});
+    if(w===3||w===5) out.push({f:k,h:'13:00',t:'Gasto',d:'Almuerzo del personal',m:28000,med:'efectivo'});
+    if(w!==1) out.push({f:k,h:'11:30',t:'Ingreso',d:'Lavado exterior sin turno',m:35000,med:w%2?'efectivo':'mp'});
+    if(k===HOY.k) out.push({f:k,h:'16:15',t:'Ingreso',d:'Lavado de motor sin turno',m:45000,med:'efectivo'},{f:k,h:'17:40',t:'Saldo',d:'Toyota Etios · Pack Gold',m:126000,med:'transf'});
+  }
+  S.caja=out.sort((a,b)=>(a.f+a.h).localeCompare(b.f+b.h));
+  S.cajaSel=HOY.k; S.cajaMes=HOY.k.slice(0,7); S.cobrando=null;
+})();
+// Garantías de ejemplo: una por cada cerámico, acrílico o PPF entregado (código PM-AAAA-NNNN).
+S.cot={tipo:'sedan', items:[], paq:null, on:false}; S.garCod='PM-2026-0147';
+S.garantias=(()=>{ const P={platino:['Sellador acrílico',1,[6]], diamond:['Coating cerámico 9H',3,[6,12,24]], ppf:['PPF 8 mil autorregenerable',5,[12,36]]};
+  const mas=(k,m)=>{ const d=new Date(k+'T12:00'); d.setMonth(d.getMonth()+m); return iso(d); };
+  return S.turnos.filter(t=>t.estado==='Entregado' && P[t.svc]).map((t,i)=>{ const p=P[t.svc];
+    return {cod:'PM-2026-'+String(147+i).padStart(4,'0'), veh:t.veh, pat:t.pat, svc:t.svc, prod:p[0], lote:'L'+(24+i%3)+'-'+String(1180+i*37).slice(-4), fecha:t.f, vence:mas(t.f,p[1]*12),
+      mant:p[2].map(m=>({n:'Control a los '+m+' meses', f:mas(t.f,m), ok:mas(t.f,m)<=HOY.k}))}; }); })();
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,2600); }
+function stripes(o){ return `<div class="stripes" role="img" aria-label="Etapa ${o.stage+1} de ${STAGES[o.svc].length}">${STAGES[o.svc].map((_,i)=>`<span class="${i<o.stage?'d':i===o.stage?'c':''}"></span>`).join('')}</div>`; }
+function plano(z){ return `<div class="plano">${['rec','lav','box','trat'].map(k=>`<div style="grid-area:${k}" class="${k===z?'on':''}">${Z[k].n}</div>`).join('')}</div>`; }
+
+/* ---------- PÁGINA WEB ---------- */
+function proc(title, steps){ return `<details><summary>${title}</summary><ol>${steps.map(s=>`<li><b>${s[0]}.</b> ${s[1]}</li>`).join('')}</ol></details>`; }
+// Cotizador PPF: cada parte que el cliente toca en el 3D suma su precio (base sedán × tamaño del vehículo).
+const TAM = {sedan:1, hatch:.92, suv:1.15, pickup:1.22, van:1.3, moto:1};
+const WEB_MOD = {sedan:'corolla', hatch:'punto', suv:'tiguan', pickup:'amarok', van:'g:van', moto:'r3'};
+const PIEZAS = [
+  [/^Capot/,'Capot',420000],[/^Paragolpes delantero/,'Paragolpes delantero',450000],[/^Paragolpes trasero/,'Paragolpes trasero',380000],
+  [/^Óptica/,'Óptica',90000],[/^Guardabarros del\./,'Guardabarros delantero',220000],[/^Guardabarros tras\./,'Guardabarros trasero',240000],
+  [/^Puerta/,'Puerta',280000],[/^Zócalo/,'Zócalo',160000],[/^Techo/,'Techo',350000],[/^(Baúl|Portón)/,'Baúl / portón',300000],
+  [/^Lateral/,'Lateral',380000],[/^Caja de carga/,'Caja de carga',450000],
+  [/^Tanque/,'Tanque',180000],[/^Carenado/,'Carenado',160000],[/^Guardabarros (delantero|trasero)$/,'Guardabarros',90000],[/^Colín/,'Colín',120000]
+];
+const pieza = z => PIEZAS.find(p=>p[0].test(z));
+const PAQ = {frente:{n:'Frente completo',d:'Capot, paragolpes, guardabarros delanteros, ópticas y espejos',base:1350000}, completo:{n:'Auto completo',d:'Toda la carrocería pintada',base:null}};
+const cotTotal = () => { const c=S.cot, k=TAM[c.tipo]||1;
+  if(c.paq) return Math.round((c.paq==='completo'?svc('ppf').precio:PAQ.frente.base)*k/1000)*1000;
+  return Math.round(c.items.reduce((a,i)=>a+pieza(i.zona)[2],0)*k/1000)*1000; };
+
+function cotHTML(){
+  const c=S.cot, k=TAM[c.tipo]||1, tot=cotTotal();
+  return `<div class="cot">
+    <div class="box grid">
+      <div class="chips">${VEHS.map(v=>`<button class="chip" data-act="cotTipo" data-v="${v[0]}" aria-pressed="${c.tipo===v[0]}">${v[1]}</button>`).join('')}</div>
+      <div id="cot3d" class="v3d web3d">${c.on?'<p class="v3d-msg">Cargando vehículo 3D…</p><p class="v3d-aviso" hidden></p>':`<button class="btn cot-on" data-act="cotOn">Ver mi vehículo en 3D</button>`}</div>
+      <p class="small mute">Girá el vehículo y tocá cada parte que querés proteger. Volvé a tocarla para sacarla.</p>
+    </div>
+    <div class="box grid">
+      <h3>Tu cotización</h3>
+      <div class="chips">${Object.entries(PAQ).map(([key,p])=>`<button class="chip" data-act="cotPaq" data-v="${key}" aria-pressed="${c.paq===key}" title="${p.d}">${p.n}</button>`).join('')}<button class="chip" data-act="cotPaq" data-v="" aria-pressed="${!c.paq}">Elegir partes</button></div>
+      ${c.paq?`<p class="small mute">${PAQ[c.paq].d}.</p>`
+        :c.items.length?`<ul class="cotl">${c.items.map((i,n)=>`<li><span><span class="dnum">${n+1}</span> ${esc(i.zona)}</span><span class="num">${$(Math.round(pieza(i.zona)[2]*k/1000)*1000)}</span></li>`).join('')}</ul>`
+        :'<div class="empty">Todavía no elegiste partes. Tocá el vehículo o elegí un paquete.</div>'}
+      <div class="row tot"><span>Total estimado${c.tipo!=='sedan'?` <span class="small mute">(${vehN(c.tipo).toLowerCase()})</span>`:''}</span><b class="num">${tot?$(tot):'—'}</b></div>
+      <p class="small mute">Precio orientativo con película de 8 mil autorregenerable. Se confirma al recibir el vehículo.</p>
+      <button class="btn" data-act="cotReservar" ${tot?'':'disabled'}>Reservar con esta cotización</button>
+    </div></div>`;
+}
+// Prueba interactiva: el visitante raya un panel de pintura con el dedo y el calor borra las rayas.
+function demoHTML(){
+  return `<div class="ppfdemo">
+    <div class="rpanel" id="rpanel"><canvas id="rcanvas" aria-label="Panel de pintura negra protegida con PPF: arrastrá para rayarlo"></canvas>
+      <span class="rhint" id="rhint">Arrastrá el dedo para rayar</span><span class="rheat" aria-hidden="true"></span></div>
+    <div class="grid">
+      <p class="demo-txt" id="rtxt">La película absorbe rayas y golpes <b>antes de que lleguen a tu pintura</b>.</p>
+      <button class="btn" id="rcalor" disabled>Aplicar calor ☀</button>
+      <ul class="benef">
+        <li><b>Se regenera sola</b><span>Las marcas finas desaparecen con el sol o agua caliente.</span></li>
+        <li><b>Frena piedras y ramas</b><span>8 mil de espesor (≈200 µm) sobre el barniz.</span></li>
+        <li><b>Invisible</b><span>Transparente, con bordes remetidos que no se notan.</span></li>
+        <li><b>Mantiene el valor</b><span>Al sacarla, la pintura está como el día que la protegiste.</span></li>
+      </ul>
+    </div></div>`;
+}
+function initRaya(){
+  const box=document.getElementById('rpanel'); if(!box) return;
+  const cv=document.getElementById('rcanvas'), x=cv.getContext('2d'), btn=document.getElementById('rcalor'), txt=document.getElementById('rtxt'), hint=document.getElementById('rhint');
+  const fit=()=>{ const r=box.getBoundingClientRect(), k=Math.min(devicePixelRatio||1,2); cv.width=r.width*k; cv.height=r.height*k; x.setTransform(k,0,0,k,0,0); }; fit();
+  let on=false, last=null, hay=false;
+  const pt=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  cv.addEventListener('pointerdown',e=>{ if(box.classList.contains('calor')) return; on=true; cv.setPointerCapture(e.pointerId); last=pt(e); hint.hidden=true; });
+  cv.addEventListener('pointermove',e=>{ if(!on) return; const p=pt(e);
+    x.lineCap='round'; x.strokeStyle='rgba(235,235,240,.85)'; x.lineWidth=1.6; x.beginPath(); x.moveTo(last[0],last[1]); x.lineTo(p[0],p[1]); x.stroke();
+    x.strokeStyle='rgba(255,255,255,.25)'; x.lineWidth=4; x.beginPath(); x.moveTo(last[0],last[1]+1); x.lineTo(p[0],p[1]+1); x.stroke();
+    last=p; if(!hay){ hay=true; btn.disabled=false; txt.innerHTML='Esa raya quedó en la película, <b>no en tu pintura</b>. Ahora aplicale calor.'; } });
+  const fin=()=>{ on=false; }; cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
+  btn.addEventListener('click',()=>{ if(!hay) return; btn.disabled=true; box.classList.add('calor'); txt.innerHTML='Con calor la capa superior <b>se regenera</b>…';
+    const t0=performance.now(), off=document.createElement('canvas'); off.width=cv.width; off.height=cv.height; off.getContext('2d').drawImage(cv,0,0);
+    const step=t=>{ const k=Math.min(1,(t-t0)/2200); x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height); x.globalAlpha=1-k; x.drawImage(off,0,0); x.restore();
+      if(k<1) return requestAnimationFrame(step);
+      x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height); x.restore(); box.classList.remove('calor'); hay=false; hint.hidden=false;
+      txt.innerHTML='<b>Como nueva.</b> Probá de nuevo: rayala otra vez.'; };
+    requestAnimationFrame(step); });
+}
+const SIL = {
+  sedan:'M8 44 L22 40 L44 26 L92 24 L118 38 L150 42 L152 52 L8 52 Z',
+  hatch:'M10 44 L24 40 L46 24 L104 22 L120 38 L140 42 L140 52 L10 52 Z',
+  suv:'M8 44 L18 30 L40 18 L112 18 L126 34 L150 38 L150 52 L8 52 Z',
+  pickup:'M6 42 L20 30 L42 18 L84 18 L92 32 L154 32 L154 52 L6 52 Z',
+  van:'M8 50 L8 20 L20 10 L124 10 L148 30 L150 52 Z',
+  moto:'M30 46 A12 12 0 1 0 31 46 M120 46 A12 12 0 1 0 121 46 M42 40 L64 22 L96 22 L112 34 L120 46 M64 22 L76 36 L96 36'
+};
+function galHTML(){
+  const fs=S.galF||'todos', l=S.turnos.filter(t=>t.estado==='Entregado' && (fs==='todos'||t.svc===fs)).sort((a,b)=>b.f.localeCompare(a.f)).slice(0,8);
+  return `<div class="chips">${[['todos','Todos'],...S.services.map(s=>[s.id,s.name])].map(x=>`<button class="chip" data-act="galF" data-v="${x[0]}" aria-pressed="${fs===x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="gal">${l.map(t=>`<figure class="gcard"><div class="gimg"><svg viewBox="0 0 160 62" aria-hidden="true"><path d="${SIL[t.tipo]||SIL.sedan}" ${t.tipo==='moto'?'fill="none" stroke="currentColor" stroke-width="3"':'fill="currentColor"'}/>${t.tipo!=='moto'&&t.tipo!=='van'?'<circle cx="38" cy="52" r="9"/><circle cx="124" cy="52" r="9"/>':t.tipo==='van'?'<circle cx="36" cy="52" r="9"/><circle cx="126" cy="52" r="9"/>':''}</svg><span>Foto del trabajo</span></div>
+    <figcaption><b>${esc(t.veh)}</b><span class="small mute">${svc(t.svc).name} · ${new Date(t.f+'T12:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</span></figcaption></figure>`).join('')||'<div class="empty">Sin trabajos de ese servicio todavía.</div>'}</div>`;
+}
+function garHTML(){
+  const g=S.garantias.find(x=>x.cod===(S.garCod||'').trim().toUpperCase());
+  return `<div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px"><input id="gar-cod" value="${esc(S.garCod||'')}" placeholder="Ej.: PM-2026-0147" style="max-width:240px;text-transform:uppercase"><button class="btn sm" data-act="garVer">Verificar</button></div>
+  ${S.garCod?(g?`<article class="cert">
+    <div class="cert-h"><div><span class="label">Certificado de garantía</span><h3>${svc(g.svc).name}</h3><span class="pill ok">Vigente hasta ${new Date(g.vence+'T12:00').toLocaleDateString('es-AR')}</span></div><div id="qr" class="qr" aria-label="Código QR del certificado"></div></div>
+    <dl class="ficha"><dt>Certificado</dt><dd class="num">${g.cod}</dd><dt>Vehículo</dt><dd>${esc(g.veh)} · ${g.pat.slice(0,2)}··· ${g.pat.slice(-2)}</dd><dt>Producto</dt><dd>${g.prod}</dd><dt>Lote</dt><dd class="num">${g.lote}</dd><dt>Aplicado</dt><dd>${new Date(g.fecha+'T12:00').toLocaleDateString('es-AR')}</dd></dl>
+    <div><span class="small mute">Mantenimientos</span><ol class="mant">${g.mant.map(m=>`<li class="${m.ok?'ok':''}"><span>${m.n}</span><span class="small ${m.ok?'':'mute'}">${m.ok?'Hecho':new Date(m.f+'T12:00').toLocaleDateString('es-AR',{month:'short',year:'numeric'})}</span></li>`).join('')}</ol></div>
+  </article>`:'<p class="mute">No encontramos ese código. Revisalo o escribinos.</p>'):''}`;
+}
+const WEB_PARTS = {cot:cotHTML, gal:galHTML, gar:garHTML, ba:baHTML};
+function viewWeb(){
+  const ent=S.turnos.filter(t=>t.estado==='Entregado').length;
+  return `<section class="hero"><video src="assets/hero.mp4" autoplay muted loop playsinline preload="auto" aria-label="Video de un auto de alta gama en estudio"></video><div class="wrap"><div>
+    <div class="stripes"><span></span><span class="d"></span><span class="c"></span></div>
+    <p class="label" style="margin:0 0 12px">Car detailing · Mendoza</p>
+    <h1>Protección<br>que se nota.</h1>
+    <p>Detailing, corrección de pintura, cerámico y PPF en Mendoza. Reservá desde el celular y seguí tu auto en cada etapa del trabajo.</p>
+    <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap"><button class="btn" data-act="goBook">Reservá en 60 segundos</button><a class="btn ghost" href="#cotizador">Cotizar PPF en 3D</a></div>
+  </div></div></section>
+  <section class="sec stats reveal"><div class="wrap"><div class="grid kpis">
+    ${[[ent+480,'+','vehículos tratados'],[98,'%','clientes que vuelven'],[200,' µm','espesor de nuestro PPF'],[3,' años','de garantía en cerámico']].map(s=>`<div class="stat"><b class="num" data-cuenta="${s[0]}">0</b><span class="num">${s[1]}</span><p class="small mute">${s[2]}</p></div>`).join('')}
+  </div><p class="small mute">Cifras de ejemplo: se reemplazan por las reales del taller.</p></div></section>
+  <section class="sec reveal"><div class="wrap">
+    <h2>Nuestros packs</h2>
+    <div class="grid packs">${S.services.map(s=>`<article class="box pack">
+      <h3>${s.name}</h3><p class="small mute">${s.tag}</p>
+      <ul>${s.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+      ${s.gar?`<span class="pill gold" style="align-self:start">Duración: ${s.gar.toLowerCase()}</span>`:''}
+      <div><div class="price num">desde ${$(s.precio)}</div><p class="small mute">Seña ${S.senaPct}%: ${$(sena(s))} · ${s.dias} ${s.dias>1?'días':'día'} en taller</p></div>
+      <button class="btn ghost sm" data-act="goBook" data-v="${s.id}">Reservar</button>
+    </article>`).join('')}</div>
+  </div></section>
+  <section class="sec reveal" id="cotizador"><div class="wrap">
+    <div><span class="label">Nuevo</span><h2>Cotizá tu PPF en 3D</h2><p class="mute">Elegí tu tipo de vehículo, tocá las partes que querés proteger y mirá el precio al instante.</p></div>
+    <div id="wp-cot">${cotHTML()}</div>
+  </div></section>
+  <section class="sec reveal"><div class="wrap">
+    <div><span class="label">Probalo vos</span><h2>Rayalo. Después, miralo desaparecer.</h2><p class="mute">Este panel tiene PPF. Pasá el dedo o el mouse para rayarlo y después aplicale calor.</p></div>
+    <div id="wp-demo">${demoHTML()}</div>
+  </div></section>
+  <section class="sec reveal"><div class="wrap">
+    <div><h2>Antes y después</h2><p class="mute">Deslizá la barra para comparar.</p></div>
+    <div id="wp-ba">${baHTML()}</div>
+  </div></section>
+  <section class="sec reveal"><div class="wrap">
+    <h2>Cómo trabajamos</h2>
+    ${proc('Exterior: lavado técnico y descontaminado',[['Recepción e inspección','lámpara de detalle y medición de espesor del barniz con micrómetro'],['Pre-lavado','espuma desengrasante que saca la suciedad pesada sin rozar la pintura'],['Ruedas y pasarruedas','cepillos específicos y limpiador neutro o férrico'],['Lavado de carrocería','a mano, champú neutro y guante de microfibra, de arriba hacia abajo'],['Descontaminado','químico para hierro y alquitrán, después clay bar con lubricante'],['Secado técnico','microfibra de alto gramaje o soplador, sin marcas de agua']])}
+    ${proc('Interior: limpieza profunda',[['Inspección','manchas, costuras, desgaste y componentes eléctricos'],['Aspirado y soplado','aire comprimido en rejillas, guías y costuras'],['Techo','muy baja humedad para no despegar la tela'],['Torpedo, consola y paneles','APC neutro y pinceles de cerda suave'],['Tapizados y alfombras','inyección y extracción; cuero con jabón de pH neutro'],['Cinturones','desenrollado completo y limpieza con vapor'],['Secado e higienización','turbina de aire caliente, vapor u ozono'],['Nutrición','protección UV con acabado mate, bálsamo para cuero'],['Vidrios y detalles finales','limpiavidrios sin amoníaco y perfume de firma']])}
+    ${proc('PPF: instalación de película de protección',[['Preparación de la pintura','lavado, descontaminado, pulido de refinado y limpieza de bordes con IPA'],['Corte de moldes','a medida, sobre la película y nunca sobre el barniz'],['Montaje','solución deslizante y alineación simétrica de paneles'],['Espatulado','del centro hacia los extremos, sin estrías ni burbujas'],['Sellado de bordes','bordes remetidos y fijación térmica'],['Curado','12 a 24 h en ambiente controlado e inspección final']])}
+  </div></section>
+  <section class="sec reveal"><div class="wrap">
+    <div><h2>Trabajos recientes</h2><p class="mute">Cada vehículo que entregamos suma sus fotos acá.</p></div>
+    <div id="wp-gal">${galHTML()}</div>
+  </div></section>
+  <section class="sec reveal"><div class="wrap"><div class="grid two">
+    <div class="grid"><h2>Seguí tu auto desde el celular</h2><p class="mute">Cuando tu vehículo entra al taller, la app te muestra qué etapa del proceso se está haciendo, con fotos de cada paso.</p><div><button class="btn ghost" data-act="view" data-v="app">Ver la app</button></div></div>
+    <div class="box grid live">${(()=>{ const o={svc:'platino',stage:5}; return `<div class="row"><span class="vivo">En vivo</span><span class="pill">Ejemplo</span></div>
+      <div><b>Toyota Hilux SRX</b><p class="small mute">Pack Platino · etapa ${o.stage+1} de ${STAGES.platino.length}</p></div>
+      ${stripes(o)}<p>${STAGES.platino[o.stage][0]}</p>
+      <p class="small mute">Vista de ejemplo: así vas a ver tu vehículo en la app mientras está en el taller.</p>`; })()}</div>
+  </div></div></section>
+  <section class="sec reveal"><div class="wrap"><div class="grid two">
+    <div class="grid"><h2>Garantía digital con QR</h2><p class="mute">Cada cerámico y cada PPF sale con su certificado: producto, lote, fecha de aplicación y próximos mantenimientos. Si vendés el auto, el comprador lo puede verificar.</p></div>
+    <div class="box grid" id="wp-gar">${garHTML()}</div>
+  </div></div></section>
+  <section class="sec reveal"><div class="wrap">
+    <div class="row"><h2>Lo que dicen nuestros clientes</h2><span class="pill gold">★ 4,9 en Google</span></div>
+    <div class="grid packs">${[['Martín R.','Hilux con cerámico Diamond','Quedó mejor que nueva. Me iban mandando fotos de cada etapa y sabía en todo momento cómo venía.'],['Laura B.','Compass con PPF frontal','Súper prolijos, no se ven los bordes del film. La garantía con QR es un golazo.'],['Pablo D.','Corolla, Pack Platino','Reservé desde el celular en un minuto. Lo retiré impecable el día que me dijeron.']].map(r=>`<blockquote class="box rev"><span class="gold">★★★★★</span><p>“${r[2]}”</p><footer class="small mute"><b>${r[0]}</b> · ${r[1]}</footer></blockquote>`).join('')}</div>
+    <p class="small mute">Reseñas de ejemplo. En el sitio real se muestran las reseñas de Google del local.</p>
+  </div></section>
+  <footer class="wrap grid" style="padding-block:28px;gap:8px"><p class="small mute">PPF Mendoza · Car Detailing. Dirección, horarios, WhatsApp e Instagram: a completar.</p>
+    <p class="small mute">Modelos 3D: ${Object.values(MODELOS).map(m=>m.credit).join(' · ')}.</p></footer>
+  <button class="wa" data-act="wa" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></button>`;
+}
+// Antes/después: fotos de ejemplo (cada par recortado al mismo tamaño). w/h = proporción de la foto.
+const BAS = [
+  {k:'ba4', n:'Paragolpes', d:'Marcas circulares de lavado eliminadas con corrección de pintura.', w:1391, h:690},
+  {k:'ba3', n:'Panel rayado', d:'Rayas finas corregidas y brillo recuperado.', w:697, h:768},
+  {k:'ba1', n:'Capot', d:'Pintura opaca y con marcas, corregida y protegida.', w:683, h:640},
+  {k:'ba2', n:'Ópticas', d:'Faros opacos restaurados.', w:453, h:531}
+];
+function baHTML(){
+  const b=BAS.find(x=>x.k===S.baSel)||BAS[0];
+  return `<div class="chips">${BAS.map(x=>`<button class="chip" data-act="baSel" data-v="${x.k}" aria-pressed="${x.k===b.k}">${x.n}</button>`).join('')}</div>
+    <div class="ba" id="ba" style="aspect-ratio:${b.w}/${b.h};max-width:${Math.round(Math.min(1,b.w/b.h*.62)*100)}%"><canvas id="ba-d" data-src="assets/${b.k}d.jpg" role="img" aria-label="Después: ${b.d}"></canvas><canvas id="ba-a" data-src="assets/${b.k}a.jpg" role="img" aria-label="Antes"></canvas><span class="ba-l">Antes</span><span class="ba-r">Después</span><span class="ba-h" aria-hidden="true"></span><input type="range" id="ba-rg" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>
+    <p class="small mute">${b.d} Fotos de ejemplo.</p>`;
+}
+// El visor publicado bloquea las imágenes por dirección: se descargan con fetch y se dibujan en un canvas.
+const IMGS = {};
+function cargarImgs(){
+  document.querySelectorAll('canvas[data-src]').forEach(cv=>{ const u=cv.dataset.src;
+    (IMGS[u]||(IMGS[u]=fetch(u).then(r=>{ if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b=>createImageBitmap(b))
+      .catch(e=>{ delete IMGS[u]; throw e; })))
+      .then(bm=>{ if(!cv.isConnected) return; cv.width=bm.width; cv.height=bm.height; cv.getContext('2d').drawImage(bm,0,0); }).catch(()=>{}); });
+}
+function baSet(v){ const b=document.getElementById('ba'); if(!b) return; b.querySelector('#ba-a').style.clipPath='inset(0 '+(100-v)+'% 0 0)'; b.querySelector('.ba-h').style.left=v+'%'; b.querySelector('#ba-rg').value=v; }
+// Al aparecer, la barra se mueve sola una vez para mostrar que se puede deslizar.
+function baDemo(){ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0=performance.now(), seq=[[0,50],[700,22],[1500,78],[2200,50]];
+  const step=t=>{ const e=t-t0, i=seq.findIndex(s=>s[0]>e); if(i<0){ baSet(50); return; } const [a,va]=seq[i-1], [b,vb]=seq[i], k=(e-a)/(b-a), s=k*k*(3-2*k); baSet(va+(vb-va)*s); requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
+// Animaciones al bajar: cada sección aparece al entrar en pantalla y los contadores suben.
+function initReveal(){
+  const els=document.querySelectorAll('.reveal:not(.in)');
+  if(!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches){ els.forEach(e=>e.classList.add('in')); document.querySelectorAll('[data-cuenta]').forEach(b=>b.textContent=(+b.dataset.cuenta).toLocaleString('es-AR')); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target);
+    e.target.querySelectorAll('[data-cuenta]').forEach(b=>{ const n=+b.dataset.cuenta, t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/1400); b.textContent=Math.round(n*(1-Math.pow(1-k,3))).toLocaleString('es-AR'); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    if(e.target.id==='cotizador' && !S.cot.on){ S.cot.on=true; webPart('cot'); }
+    if(e.target.querySelector('#ba')) setTimeout(baDemo,500);
+  }),{threshold:.15});
+  els.forEach(e=>io.observe(e));
+}
+function mountCot(){ const el=document.getElementById('cot3d'); if(!el||!S.cot.on) return; Check3D.mount(el, S.cot.items, null, 0xd9dbe0, S.cot.tipo, WEB_MOD[S.cot.tipo]); }
+function drawQR(){ const el=document.getElementById('qr'); if(!el||!window.QRCode) return; const g=S.garantias.find(x=>x.cod===(S.garCod||'').trim().toUpperCase()); if(!g) return;
+  el.innerHTML=''; new QRCode(el,{text:'https://ppfmendoza.com.ar/garantia/'+g.cod, width:112, height:112, colorDark:'#0a0a0b', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M}); }
+// Actualiza solo una parte de la web (sin recargar el video ni mover la página).
+function webPart(k){ const el=document.getElementById('wp-'+k); if(!el) return; el.innerHTML=WEB_PARTS[k](); if(k==='cot') mountCot(); if(k==='gar') drawQR(); if(k==='ba'){ cargarImgs(); baDemo(); } }
+
+/* ---------- APP CLIENTE ---------- */
+function tracker(o){
+  const st=STAGES[o.svc], cur=stg(o), s=svc(o.svc);
+  return `<div class="box" style="display:grid;gap:12px">
+    <div class="row"><div><h3>${esc(o.veh)}</h3><p class="small mute">${esc(o.pat)} · ${s.name}</p></div><span class="pill ${cur[1]==='ent'&&o.stage===st.length-1?'ok':'gold'}">${o.stage+1} / ${st.length}</span></div>
+    ${stripes(o)}
+    <div><p class="label">Ahora</p><p style="font-size:17px;color:#fff;font-weight:600">${cur[0]}</p><p class="small mute">${Z[cur[1]].n}</p></div>
+    ${cur[1]!=='ent'?plano(cur[1]):''}
+    <ul class="tl">${st.map((x,i)=>`<li class="${i<o.stage?'d':i===o.stage?'c':''}"><span>${x[0]}</span></li>`).join('')}</ul>
+    ${o.check?.danos?.length?`<div class="grid" style="gap:6px"><p class="label">Estado al ingreso</p>${o.check.danos.map((x,i)=>`<div class="row small"><span>${i+1}. ${esc(x.tipo)} · ${esc(x.zona)}</span><span class="mute">${esc(x.sev)}</span></div>`).join('')}</div>`:''}
+    <div class="row small"><span class="mute">Seña pagada</span><span class="num">${$(o.sena)}</span></div>
+    <div class="row small"><span class="mute">Saldo al retirar</span><span class="num">${$(s.precio-o.sena)}</span></div>
+  </div>`;
+}
+function booking(){
+  const b=S.bk, s=b.svc&&svc(b.svc);
+  const head=`<div><p class="label">Paso ${Math.min(b.step,4)} de 4</p><div class="stripes" style="margin-top:8px">${[1,2,3,4].map(i=>`<span class="${i<b.step?'d':i===b.step?'c':''}"></span>`).join('')}</div></div>`;
+  if(b.step===1) return head+`<h3>¿Qué servicio querés?</h3>${S.services.map(x=>`<button class="opt" data-act="bkSvc" data-v="${x.id}" aria-pressed="${b.svc===x.id}"><span><b>${x.name}</b><br><span class="small mute">${x.tag}</span></span><span class="num">${$(x.precio)}</span></button>`).join('')}<button class="btn" data-act="bkNext" ${b.svc?'':'disabled'}>Continuar</button>`;
+  if(b.step===2) return head+`<h3>Tu vehículo</h3>
+    <label class="field"><span>Marca</span><input id="bk-marca" data-bind="bk.marca" value="${esc(b.marca)}" placeholder="Toyota"></label>
+    <label class="field"><span>Modelo</span><input id="bk-modelo" data-bind="bk.modelo" value="${esc(b.modelo)}" placeholder="Corolla"></label>
+    <div class="field"><span>Tipo de vehículo</span><div class="chips">${VEHS.map(v=>`<button class="chip" data-act="bkTipo" data-v="${v[0]}" aria-pressed="${b.tipo===v[0]}">${v[1]}</button>`).join('')}</div></div>
+    <label class="field"><span>Patente</span><input id="bk-pat" data-bind="bk.pat" value="${esc(b.pat)}" placeholder="AB 123 CD"></label>
+    <div class="row"><button class="btn ghost" data-act="bkBack">Atrás</button><button class="btn" data-act="bkNext">Continuar</button></div>`;
+  if(b.step===3) return head+`<h3>Día y horario de ingreso</h3>
+    <div class="chips">${DAYS.map(d=>`<button class="chip" data-act="bkDia" data-v="${d}" aria-pressed="${b.dia===d}">${d}</button>`).join('')}</div>
+    <div class="chips">${HOURS.map(h=>{const busy=S.turnos.some(t=>t.dia===b.dia&&t.hora===h);return `<button class="chip" data-act="bkHora" data-v="${h}" aria-pressed="${b.hora===h}" ${busy?'disabled style="opacity:.35"':''}>${h}${busy?' · ocupado':''}</button>`}).join('')}</div>
+    <p class="small mute">${s.name} lleva ${s.dias} ${s.dias>1?'días':'día'} en taller.</p>
+    <div class="row"><button class="btn ghost" data-act="bkBack">Atrás</button><button class="btn" data-act="bkNext" ${b.dia&&b.hora?'':'disabled'}>Continuar</button></div>`;
+  if(b.step===4) return head+`<h3>Confirmá y pagá la seña</h3>
+    <div class="sum box">
+      <div class="row"><span class="mute">Servicio</span><span>${s.name}</span></div>
+      <div class="row"><span class="mute">Vehículo</span><span>${esc(b.marca)} ${esc(b.modelo)} · ${esc(b.pat)}</span></div>
+      <div class="row"><span class="mute">Ingreso</span><span>${b.dia}, ${b.hora}</span></div>
+      <div class="row"><span class="mute">Total</span><span class="num">${$(s.precio)}</span></div>
+      <div class="row" style="color:#fff;font-weight:600"><span>Seña (${S.senaPct}%)</span><span class="num">${$(sena(s))}</span></div>
+    </div>
+    <p class="note"><b>Simulación.</b> En el sistema real este botón abre Mercado Pago y el turno se confirma solo cuando el pago se acredita.</p>
+    <div class="row"><button class="btn ghost" data-act="bkBack">Atrás</button><button class="btn" data-act="bkPay">Pagar seña</button></div>`;
+  return `<div class="box" style="display:grid;gap:10px;text-align:center"><span class="pill ok" style="justify-self:center">Seña acreditada</span><h3>Turno confirmado</h3><p class="mute">${s.name} · ${b.dia}, ${b.hora}</p><p class="small mute">Te esperamos en recepción. Cuando ingrese tu vehículo vas a ver cada etapa en “Mi auto”.</p><button class="btn ghost" data-act="bkReset">Listo</button></div>`;
+}
+function viewApp(){
+  const mine=S.orders.filter(o=>o.mine), myT=S.turnos.filter(t=>t.mine&&t.estado==='Confirmado');
+  let body;
+  if(S.appTab==='inicio') body=`<div><p class="mute">Hola</p><h2>Tu garage</h2></div>
+    ${mine.map(o=>`<button class="opt" data-act="appTab" data-v="auto"><span><b>${esc(o.veh)}</b><br><span class="small mute">${stg(o)[0]} · ${Z[stg(o)[1]].n}</span></span><span class="pill gold">En taller</span></button>`).join('')}
+    ${myT.map(t=>`<div class="opt"><span><b>${esc(t.veh)}</b><br><span class="small mute">${svc(t.svc).name} · ${t.dia}, ${t.hora}</span></span><span class="pill ok">Turno</span></div>`).join('')}
+    ${!mine.length&&!myT.length?'<div class="empty">Todavía no tenés vehículos ni turnos.</div>':''}
+    <button class="btn" data-act="appTab" data-v="turno">Sacar turno</button>`;
+  else if(S.appTab==='turno') body=booking();
+  else body = mine.length ? mine.map(tracker).join('') : '<div class="empty">Cuando tu vehículo ingrese al taller vas a ver acá cada etapa.</div>';
+  return `<div class="wrap appwrap">
+    <div class="phone">
+      <div class="phone-h"><div class="wm"><span class="wm-ppf" style="font-size:18px">P<i>P</i>F</span><span class="wm-m" style="font-size:6px">MENDOZA</span></div><span class="label">App clientes</span></div>
+      <div class="phone-b">${body}</div>
+      <nav class="tabs">${[['inicio','Inicio'],['turno','Turno'],['auto','Mi auto']].map(t=>`<button data-act="appTab" data-v="${t[0]}" aria-pressed="${S.appTab===t[0]}">${t[1]}</button>`).join('')}</nav>
+    </div>
+    <aside class="grid" style="align-content:start">
+      <h2>Lo que hace el cliente</h2>
+      <p class="note"><b>Saca turno</b> eligiendo servicio, vehículo, día y horario. Los horarios ocupados no se pueden elegir.</p>
+      <p class="note"><b>Paga la seña</b> con Mercado Pago. El turno aparece al instante en la agenda del panel interno.</p>
+      <p class="note"><b>Sigue su auto.</b> Probalo: andá a <b>Panel interno → Tablero</b>, avanzá la etapa de la Toyota Hilux y volvé a “Mi auto”.</p>
+      <p class="note"><b>Se instala sin tiendas.</b> El cliente entra por un link o QR y la agrega a la pantalla de inicio.</p>
+    </aside>
+  </div>`;
+}
+
+/* ---------- PANEL INTERNO ---------- */
+function pTablero(){
+  const saldo=S.orders.reduce((a,o)=>a+svc(o.svc).precio-o.sena,0);
+  return `<div class="grid kpis">
+    <div class="box kpi"><b class="num">${S.orders.length}</b><span class="mute small">Vehículos en taller</span></div>
+    <div class="box kpi"><b class="num">${S.turnos.filter(t=>t.estado==='Confirmado').length}</b><span class="mute small">Turnos por ingresar</span></div>
+    <div class="box kpi"><b class="num">${S.orders.filter(o=>o.stage===STAGES[o.svc].length-1).length}</b><span class="mute small">Listos para retirar</span></div>
+    <div class="box kpi"><b class="num">${$(saldo)}</b><span class="mute small">Saldo a cobrar en entregas</span></div>
+  </div>
+  <div class="grid kan">${Object.keys(Z).map(k=>{
+    const os=S.orders.filter(o=>stg(o)[1]===k), cap=Z[k].cap;
+    return `<section class="col"><div class="col-h"><h3>${Z[k].n}</h3>${cap?`<span class="pill ${os.length>cap?'warn':''}">${os.length} / ${cap}</span>`:`<span class="pill">${os.length}</span>`}</div>
+      ${os.map(o=>{const last=o.stage===STAGES[o.svc].length-1, e=S.emps.find(x=>x.z===k);
+        return `<article class="card ${o.mine?'mine':''}">
+          <div class="row"><b>${esc(o.veh)}</b><span class="small mute num">${esc(o.pat)}</span></div>
+          <p class="small mute">${svc(o.svc).name} · ${esc(o.cli)}${o.mine?' (cliente de la app)':''}</p>
+          ${stripes(o)}
+          <p>${stg(o)[0]}</p>
+          ${o.check?.danos?.length?`<p class="small gold">${o.check.danos.length} ${o.check.danos.length>1?'daños registrados':'daño registrado'} en el check-in</p>`:''}
+          ${e?`<p class="small mute">A cargo: ${e.n}</p>`:''}
+          ${last?(S.cobrando===o.id?`<div class="grid" style="gap:6px"><span class="small">¿Cómo paga el saldo de ${$(svc(o.svc).precio-o.sena)}?</span><div class="chips">${MEDIOS.map(md=>`<button class="chip" data-act="deliver" data-v="${o.id}|${md[0]}">${md[1]}</button>`).join("")}</div><button class="btn ghost sm" data-act="cobrar" data-v="${o.id}">Cancelar</button></div>`:`<button class="btn sm" data-act="cobrar" data-v="${o.id}">Entregar y cobrar ${$(svc(o.svc).precio-o.sena)}</button>`):`<button class="btn ghost sm" data-act="advance" data-v="${o.id}">Siguiente etapa</button>`}
+        </article>`}).join('')||'<div class="empty">Libre</div>'}
+    </section>`}).join('')}</div>
+  <p class="note"><b>Cada columna es una zona del plano.</b> El empleado toca “Siguiente etapa” desde el celular o una tablet y el cliente lo ve en su app. Si una zona supera su capacidad, el contador se marca en amarillo.</p>`;
+}
+function pTurnos(){
+  const c=S.cal, [y,m]=c.mes.split('-').map(Number), first=new Date(y,m-1,1), dim=new Date(y,m,0).getDate(), off=(first.getDay()+6)%7;
+  const delMes=S.turnos.filter(t=>t.f&&t.f.startsWith(c.mes)), deDia=k=>S.turnos.filter(t=>t.f===k).sort((a,b)=>a.hora.localeCompare(b.hora));
+  const cel=[...Array(off)].map(()=>'<span></span>').concat([...Array(dim)].map((_,i)=>{ const k=c.mes+'-'+String(i+1).padStart(2,'0'), n=deDia(k).length;
+    return `<button data-act="calDia" data-v="${k}" aria-pressed="${k===c.sel}" class="${k===HOY.k?'hoy':''} ${k<HOY.k?'pasado':''}"><span>${i+1}</span>${n?`<b>${n} ${n===1?'turno':'turnos'}</b>`:''}</button>`; })).join('');
+  const sel=new Date(c.sel+'T12:00'), titulo=(c.sel===HOY.k?'Hoy · ':'')+sel.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  const accion={Confirmado:['Hacer check-in','btn'],'En taller':['Ver en el taller','btn ghost']};
+  const lista=deDia(c.sel).map(t=>{ const a=accion[t.estado];
+    return `<${a?'button':'div'} class="tcard" ${a?`data-act="turnoAbrir" data-v="${t.id}"`:''}>
+      <span class="thora num">${t.hora}</span>
+      <span class="tinfo"><b>${esc(t.veh)}</b><span class="small mute">${esc(t.pat)} · ${vehN(t.tipo)} · ${esc(t.cli)}</span><span class="small">${svc(t.svc).name}</span></span>
+      <span class="tfin"><span class="pill ${t.estado==='Confirmado'?'ok':t.estado==='En taller'?'gold':''}">${t.estado==='Confirmado'?'Por ingresar':t.estado}</span>${a?`<span class="${a[1]} sm">${a[0]} →</span>`:''}</span>
+    </${a?'button':'div'}>`; }).join('') || '<div class="empty">No hay turnos este día.</div>';
+  return `<div class="grid kpis">
+    <div class="box kpi"><b class="num">${delMes.length}</b><span class="mute small">Turnos del mes</span></div>
+    <div class="box kpi"><b class="num">${delMes.filter(t=>t.estado==='Entregado').length}</b><span class="mute small">Vehículos entregados en el mes</span></div>
+    <div class="box kpi"><b class="num">${S.orders.length}</b><span class="mute small">En el taller ahora</span></div>
+    <div class="box kpi"><b class="num">${deDia(HOY.k).filter(t=>t.estado==='Confirmado').length}</b><span class="mute small">Por ingresar hoy</span></div>
+  </div>
+  <div class="agenda">
+    <div class="box grid">
+      <div class="row"><button class="btn ghost sm" data-act="calMes" data-v="-1" aria-label="Mes anterior">‹</button><h3>${cap(first.toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</h3><button class="btn ghost sm" data-act="calMes" data-v="1" aria-label="Mes siguiente">›</button></div>
+      <div class="cal">${['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(d=>`<i>${d}</i>`).join('')}${cel}</div>
+      ${c.sel!==HOY.k?`<button class="btn ghost sm" data-act="calDia" data-v="${HOY.k}">Volver a hoy</button>`:''}
+    </div>
+    <div class="box grid">
+      <div class="row"><h3>${cap(titulo)}</h3><span class="pill">${deDia(c.sel).length}</span></div>
+      <div class="tlist">${lista}</div>
+      <p class="small mute">Tocá un vehículo por ingresar para hacer el check-in. Los turnos entran solos cuando el cliente paga la seña en la app.</p>
+    </div>
+  </div>`;
+}
+function pIngreso(){
+  const g=S.ing, t=S.turnos.find(x=>x.id===g.turno);
+  const pend=S.turnos.filter(x=>x.estado==='Confirmado');
+  if(!t) return `<div class="box grid"><h3>Elegí el turno que está ingresando</h3>${pend.length?`<div class="chips">${pend.map(x=>`<button class="chip" data-act="ingStart" data-v="${x.id}">${esc(x.veh)} · ${esc(x.cli)}</button>`).join('')}</div>`:'<p class="mute">No hay turnos pendientes de ingreso.</p>'}</div>`;
+  const d=g.pend;
+  const side = d ? `<div class="box grid">
+      <div class="row"><h3 style="display:flex;gap:8px;align-items:center"><span class="dnum pend">${g.danos.length+1}</span>Nuevo daño</h3><button class="btn ghost sm" data-act="dCancel">Cancelar</button></div>
+      <p class="small mute">Si tocaste mal, tocá de nuevo el auto y la flecha se mueve.</p>
+      <label class="field"><span>Zona</span><input id="dn-zona" data-bind="ing.pend.zona" value="${esc(d.zona)}"></label>
+      <div class="field"><span>Tipo de daño</span><div class="chips">${TIPOS.map(x=>`<button class="chip" data-act="dTipo" data-v="${x}" aria-pressed="${d.tipo===x}">${x}</button>`).join('')}</div></div>
+      <div class="field"><span>Gravedad</span><div class="chips">${SEVS.map(x=>`<button class="chip" data-act="dSev" data-v="${x}" aria-pressed="${d.sev===x}">${x}</button>`).join('')}</div></div>
+      <label class="field"><span>Detalle</span><textarea id="dn-nota" data-bind="ing.pend.nota" placeholder="Ej.: picadura de piedra de 2 mm, sin óxido">${esc(d.nota)}</textarea></label>
+      <label class="field"><span>Foto (opcional)</span><input type="file" id="dn-foto" accept="image/*" capture="environment"></label>
+      ${d.foto?`<img class="thumb" src="${d.foto}" alt="Foto del daño">`:''}
+      <button class="btn" data-act="dAdd">Guardar daño</button>
+    </div>`
+    : `<div class="box grid">
+      <div class="row"><h3>Daños marcados</h3><span class="pill ${g.danos.length?'gold':''}">${g.danos.length}</span></div>
+      ${g.danos.length?`<ol class="dlist">${g.danos.map((x,i)=>`<li><span class="dnum">${i+1}</span><div><b>${esc(x.tipo)}</b> · ${esc(x.sev)}<br><span class="small mute">${esc(x.zona)}</span>${x.nota?`<br><span class="small">${esc(x.nota)}</span>`:''}</div>${x.foto?`<img class="thumb sm" src="${x.foto}" alt="Foto del daño ${i+1}">`:'<span></span>'}<button class="btn ghost sm" data-act="dDel" data-v="${i}" aria-label="Borrar daño ${i+1}">Borrar</button></li>`).join('')}</ol>`
+        :'<div class="empty">Sin daños marcados. Girá el auto y tocá la carrocería donde veas un daño.</div>'}
+    </div>`;
+  const paso=g.paso||1, mm=MODELOS[g.modelo], ex=!!mm&&mm.match.test((t.veh||'').toLowerCase());
+  const opts=[...Object.keys(MODELOS).filter(k=>MODELOS[k].tipo===g.tipo).map(k=>[k,MODELOS[k].n]).sort((a,b)=>a[1].localeCompare(b[1])),...(g.tipo==='moto'?[]:[['g:'+g.tipo,'Genérico simple']])];
+  const pasos=[['Vehículo','Confirmar modelo y color'],['Daños','Marcar sobre el 3D'],['Datos y firma','Km, combustible, firma']];
+  const stepper=`<ol class="steps">${pasos.map((p,i)=>`<li class="${paso===i+1?'on':paso>i+1?'done':''}"><button data-act="ingPaso" data-v="${i+1}"><b>${i+1}</b><span>${p[0]}<small>${p[1]}</small></span></button></li>`).join('')}</ol>`;
+  const visor=`<div id="chk3d" class="v3d"><p class="v3d-msg">Cargando vehículo 3D…</p><p class="v3d-aviso" hidden></p></div>`;
+  const nav=(back,next,label)=>`<div class="row navbtns">${back?`<button class="btn ghost" data-act="ingPaso" data-v="${back}">← Volver</button>`:'<span></span>'}${next?`<button class="btn" data-act="ingPaso" data-v="${next}">${label} →</button>`:''}</div>`;
+  let cuerpo;
+  if(paso===1) cuerpo=`<div class="chk">
+      <div class="box grid">${visor}
+        <p class="small mute">Girá el vehículo con un dedo para revisarlo. ${mm?`Modelo 3D: ${mm.credit}.`:''}</p></div>
+      <div class="box grid">
+        <h3>¿Coincide con el vehículo que llegó?</h3>
+        <dl class="ficha"><dt>Vehículo</dt><dd>${esc(t.veh)}</dd><dt>Patente</dt><dd>${esc(t.pat)}</dd><dt>Modelo 3D</dt><dd>${mm?mm.n:'Genérico ('+vehN(g.tipo)+')'} <span class="pill ${ex?'ok':''}">${ex?'Exacto':'Parecido'}</span></dd></dl>
+        <div class="field"><span>Color del vehículo</span><div class="chips" role="group" aria-label="Color del vehículo">${COLORES.map(c=>`<button class="sw" data-act="color3d" data-v="${c[0]}" aria-pressed="${g.color===c[0]}" aria-label="${c[0]}" title="${c[0]}" style="background:${c[1]}"></button>`).join('')}<span class="small mute" style="align-self:center">${g.color}</span></div></div>
+        ${g.cambiar?`<div class="cambiar grid">
+          <div class="row"><b>Cambiar modelo</b><button class="btn ghost sm" data-act="ingCambiar">Cerrar</button></div>
+          <div class="field"><span>1 · Tipo de vehículo</span><div class="chips" role="group" aria-label="Tipo de vehículo">${VEHS.map(v=>`<button class="chip" data-act="tipo3d" data-v="${v[0]}" aria-pressed="${g.tipo===v[0]}">${v[1]}</button>`).join('')}</div></div>
+          <label class="field"><span>2 · Buscá el modelo (${vehN(g.tipo)})</span><input id="ing-buscar" type="search" data-filtro="mlist" placeholder="Ej.: Ranger, Corolla, Amarok…" autocomplete="off"></label>
+          <div class="mlist" id="mlist">${opts.map(o=>`<button class="mopt" data-act="ingModelo" data-v="${o[0]}" data-n="${esc(o[1].toLowerCase())}" aria-pressed="${o[0]===g.modelo}">${o[1]}${o[0]===g.modelo?'<small>Elegido</small>':''}</button>`).join('')}<p class="small mute mvacio" hidden>No manejamos ese modelo todavía. Elegí uno parecido o “Genérico simple”.</p></div>
+        </div>`:`<button class="btn ghost sm" data-act="ingCambiar">El modelo no coincide · cambiarlo</button>`}
+        ${nav(0,2,'Sí, marcar daños')}
+      </div></div>`;
+  else if(paso===2) cuerpo=`<div class="chk">
+      <div class="box grid">
+        <p class="guia"><b>1</b> Girá el vehículo <b>2</b> Tocá donde está el daño <b>3</b> Completá el detalle a la derecha</p>
+        ${visor}
+        <div class="chips">${[['tres','3/4'],['frente','Frente'],['atras','Atrás'],['izq','Lado izq.'],['der','Lado der.'],['arriba','Arriba']].map(v=>`<button class="chip" data-act="view3d" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>
+      </div>
+      <div class="grid">${side}${d?'':nav(1,3,g.danos.length?'Listo, seguir':'No tiene daños, seguir')}</div></div>`;
+  else cuerpo=`<div class="box grid">
+    <h3>Datos de ingreso</h3>
+    <p class="small mute">${g.danos.length?`${g.danos.length} ${g.danos.length===1?'daño marcado':'daños marcados'}.`:'Sin daños marcados.'} Si falta algo, volvé al paso 2.</p>
+    <div class="grid form">
+      <label class="field"><span>Km de llegada</span><input id="ing-km" inputmode="numeric" data-bind="ing.km" value="${esc(g.km)}"></label>
+      <label class="field"><span>Combustible</span><select id="ing-comb" data-bind="ing.comb">${['Reserva','1/4','1/2','3/4','Lleno'].map(c=>`<option ${g.comb===c?'selected':''}>${c}</option>`).join('')}</select></label>
+      <label class="field"><span>Espesor de barniz (µm)</span><input id="ing-mic" inputmode="numeric" data-bind="ing.mic" value="${esc(g.mic)}"></label>
+    </div>
+    <div class="field"><span>Elementos que trae</span><div class="checks">${(g.tipo==='moto'?['Casco','Llave de repuesto','Cubre moto']:['Auxilio','Extintor','Cricket','Herramientas','Llave de repuesto']).map(c=>`<label><input type="checkbox" id="chk-${c.replace(/\s/g,'')}" data-chk="${c}" ${g.chk[c]?'checked':''}>${c}</label>`).join('')}</div></div>
+    <div class="grid two">
+      <label class="field"><span>Objetos en el interior</span><textarea id="ing-obj" data-bind="ing.obj">${esc(g.obj)}</textarea></label>
+      <label class="field"><span>Observaciones generales</span><textarea id="ing-obs" data-bind="ing.obs">${esc(g.obs)}</textarea></label>
+    </div>
+    <div class="field"><span>Firma del cliente: conforme con el estado registrado</span><canvas id="sig" class="sig" aria-label="Espacio para la firma del cliente"></canvas></div>
+    <div class="row navbtns"><button class="btn ghost" data-act="ingPaso" data-v="2">← Volver</button><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="sigClear">Borrar firma</button><button class="btn" data-act="ingOk">Confirmar ingreso</button></span></div>
+    <p class="note">En el sistema real el cliente recibe por WhatsApp una copia del check-in con los daños, las fotos y su firma, y también lo ve en su app.</p>
+  </div>`;
+  return `<div class="grid">
+    <div class="row"><div><h3>Check-in · ${esc(t.veh)}</h3><p class="mute small">${esc(t.cli)} · ${esc(t.pat)} · ${svc(t.svc).name}</p></div><button class="btn ghost sm" data-act="ingCancel">← Volver a turnos</button></div>
+    ${stepper}${cuerpo}</div>`;
+}
+function pCostos(){
+  const tabs=[['servicios','Servicios y márgenes'],['recetas','Recetas por servicio'],['inventario','Inventario']];
+  const sub=`<div class="chips" role="tablist">${tabs.map(t=>`<button class="chip" data-act="costTab" data-v="${t[0]}" aria-pressed="${S.costTab===t[0]}">${t[1]}</button>`).join('')}</div>`;
+  return `<div class="grid">${sub}${{servicios:cServicios,recetas:cRecetas,inventario:cInventario}[S.costTab]()}</div>`;
+}
+function cServicios(){
+  const fij=S.fijos.reduce((a,f)=>a+f.m,0)+S.emps.reduce((a,e)=>a+e.sueldo,0);
+  return `<div class="tw"><table><thead><tr><th>Servicio</th><th class="r">Precio</th><th class="r">Insumos</th><th class="r">Horas</th><th class="r">Mano de obra</th><th class="r">Margen</th><th class="r">%</th><th class="r">Para cubrir fijos</th></tr></thead><tbody>
+  ${S.services.map((s,i)=>{const ins=insumos(s), mo=s.horas*S.costoHora, mg=s.precio-ins-mo;
+    return `<tr><td>${s.name}</td><td class="r"><input id="sv-p-${i}" class="num" inputmode="numeric" data-num="services.${i}.precio" value="${s.precio}"></td><td class="r num"><button class="link" data-act="verReceta" data-v="${s.id}">${$(ins)}</button></td><td class="r"><input id="sv-h-${i}" class="num" style="width:64px" inputmode="numeric" data-num="services.${i}.horas" value="${s.horas}"></td><td class="r num">${$(mo)}</td><td class="r num" style="color:${mg>0?'var(--ok)':'var(--bad)'}">${$(mg)}</td><td class="r num">${s.precio?Math.round(mg/s.precio*100):0}%</td><td class="r num">${mg>0?Math.ceil(fij/mg)+' por mes':'—'}</td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="note">El costo de <b>insumos</b> sale solo de la receta de cada servicio y del precio de cada producto en el inventario. Tocá el monto para ver la receta.</p>
+  <div class="grid two">
+    <div class="box grid"><h3>Parámetros</h3>
+      <div class="grid form">
+        <label class="field"><span>Costo por hora de trabajo</span><input id="p-hora" class="num" inputmode="numeric" data-num="costoHora" value="${S.costoHora}"></label>
+        <label class="field"><span>Seña (% del precio)</span><input id="p-sena" class="num" inputmode="numeric" data-num="senaPct" value="${S.senaPct}"></label>
+      </div>
+      <p class="note">Cambiá un precio y mirá la <b>Página web</b> y la <b>App</b>: se actualizan solas.</p></div>
+    <div class="box grid"><h3>Gastos fijos del mes</h3>
+      ${S.fijos.map((f,i)=>`<div class="row"><span>${f.n}</span><input id="fj-${i}" class="num" style="width:130px;text-align:right" inputmode="numeric" data-num="fijos.${i}.m" value="${f.m}"></div>`).join('')}
+      <div class="row"><span>Sueldos (${S.emps.length} empleados)</span><span class="num">${$(S.emps.reduce((a,e)=>a+e.sueldo,0))}</span></div>
+      <div class="row" style="color:#fff;font-weight:600;border-top:1px solid var(--line);padding-top:8px"><span>Total fijo mensual</span><span class="num">${$(fij)}</span></div></div>
+  </div>`;
+}
+function cRecetas(){
+  const s=svc(S.recSel), r=S.recetas[s.id]||(S.recetas[s.id]={}), libres=S.prods.filter(p=>!(p.id in r));
+  const filas=Object.keys(r).map(k=>{ const p=S.prods.find(x=>x.id===k); if(!p) return ''; const c=r[k]*cUnit(p);
+    return `<tr><td>${esc(p.n)}<br><span class="small mute">${p.cat}</span></td><td class="r"><input id="rc-${k}" class="num" style="width:90px" inputmode="decimal" data-num="recetas.${s.id}.${k}" value="${r[k]}"> <span class="small mute">${p.u}</span></td><td class="r num small mute">${$u(cUnit(p))} / ${UN[p.u]}</td><td class="r num">${$(c)}</td><td class="r"><button class="btn ghost sm" data-act="recDel" data-v="${k}" aria-label="Quitar ${esc(p.n)}">Quitar</button></td></tr>`; }).join('');
+  return `<div class="chips">${S.services.map(x=>`<button class="chip" data-act="recSel" data-v="${x.id}" aria-pressed="${x.id===s.id}">${x.name}</button>`).join('')}</div>
+  <div class="tw"><table><thead><tr><th>Producto</th><th class="r">Cantidad por servicio</th><th class="r">Costo unitario</th><th class="r">Costo</th><th></th></tr></thead><tbody>${filas||'<tr><td colspan="5" class="mute">Sin productos. Agregá el primero abajo.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="3"><b>Costo de insumos de ${s.name}</b></td><td class="r num"><b>${$(insumos(s))}</b></td><td></td></tr></tfoot></table></div>
+  ${libres.length?`<div class="row" style="flex-wrap:wrap;justify-content:flex-start"><select id="rec-add" style="max-width:320px">${libres.map(p=>`<option value="${p.id}">${esc(p.n)} (${p.u})</option>`).join('')}</select><button class="btn ghost sm" data-act="recAdd">Agregar a la receta</button></div>`:''}
+  <p class="note">Cargá cuánto de cada producto se usa en un vehículo promedio. Si cambia el precio de un producto en el inventario, el costo del servicio se actualiza solo.</p>`;
+}
+function cInventario(){
+  const valor=S.prods.reduce((a,p)=>a+p.stock*p.precio,0), bajos=S.prods.filter(p=>p.stock<=p.min);
+  return `<div class="grid kpis">
+    <div class="box kpi"><b class="num">${S.prods.length}</b><span class="mute small">Productos</span></div>
+    <div class="box kpi"><b class="num">${$(valor)}</b><span class="mute small">Valor del stock</span></div>
+    <div class="box kpi"><b class="num" style="color:${bajos.length?'var(--warn)':'inherit'}">${bajos.length}</b><span class="mute small">Para reponer</span></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Producto</th><th class="r">Presentación</th><th class="r">Precio</th><th class="r">Costo por unidad</th><th class="r">Stock</th><th class="r">Mínimo</th><th></th></tr></thead><tbody>
+  ${S.prods.map((p,i)=>`<tr><td>${esc(p.n)}<br><span class="small mute">${p.cat}</span></td>
+    <td class="r"><input id="pr-pres-${i}" class="num" style="width:80px" inputmode="decimal" data-num="prods.${i}.pres" value="${p.pres}"> <span class="small mute">${p.u}</span></td>
+    <td class="r"><input id="pr-pre-${i}" class="num" inputmode="numeric" data-num="prods.${i}.precio" value="${p.precio}"></td>
+    <td class="r num small">${$u(cUnit(p))} / ${UN[p.u]}</td>
+    <td class="r"><input id="pr-st-${i}" class="num" style="width:70px" inputmode="decimal" data-num="prods.${i}.stock" value="${+p.stock.toFixed(2)}"></td>
+    <td class="r"><input id="pr-min-${i}" class="num" style="width:60px" inputmode="decimal" data-num="prods.${i}.min" value="${p.min}"></td>
+    <td>${p.stock<=p.min?'<span class="pill warn">Reponer</span>':'<span class="pill ok">OK</span>'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="box grid"><h3>Agregar producto</h3>
+    <div class="grid form">
+      <label class="field"><span>Nombre</span><input id="np-n" placeholder="Ej.: Cera en pasta"></label>
+      <label class="field"><span>Categoría</span><select id="np-cat">${['Lavado','Pulido','Protección','PPF','Interior','Accesorios'].map(c=>`<option>${c}</option>`).join('')}</select></label>
+      <label class="field"><span>Unidad</span><select id="np-u"><option value="ml">ml</option><option value="g">g</option><option value="u">unidad</option><option value="m">metro</option></select></label>
+      <label class="field"><span>Trae (presentación)</span><input id="np-pres" inputmode="decimal" placeholder="Ej.: 500"></label>
+      <label class="field"><span>Precio de la presentación</span><input id="np-pre" inputmode="numeric" placeholder="Ej.: 45000"></label>
+      <label class="field"><span>Stock (presentaciones)</span><input id="np-st" inputmode="decimal" placeholder="Ej.: 2"></label>
+    </div>
+    <div class="row"><span></span><button class="btn" data-act="prodAdd">Agregar al inventario</button></div>
+  </div>
+  <p class="note"><b>Stock</b> en presentaciones (bidones, frascos, rollos). Cuando se entrega un vehículo, el sistema descuenta solo lo que usa la receta de su servicio.</p>`;
+}
+function pEmps(){
+  return `<div class="tw"><table><thead><tr><th>Empleado</th><th>Puesto</th><th>Zona</th><th>Trabajando en</th><th class="r">Sueldo</th></tr></thead><tbody>
+  ${S.emps.map((e,i)=>{const os=S.orders.filter(o=>stg(o)[1]===e.z);
+    return `<tr><td>${e.n}</td><td>${e.rol}</td><td>${Z[e.z].n}</td><td>${os.map(o=>`${esc(o.veh)} <span class="mute small">(${stg(o)[0]})</span>`).join('<br>')||'<span class="mute">Libre</span>'}</td><td class="r"><input id="em-${i}" class="num" inputmode="numeric" data-num="emps.${i}.sueldo" value="${e.sueldo}"></td></tr>`}).join('')}
+  </tbody></table></div>
+  <p class="note"><b>En el sistema real</b> cada empleado entra con su usuario y solo ve lo de su zona. Queda registrado quién hizo cada etapa y cuánto tardó, y eso sirve para medir tiempos reales por servicio y ajustar costos.</p>`;
+}
+function pCaja(){
+  const mes=S.cajaMes, [y,m]=mes.split('-').map(Number), sel=S.cajaSel;
+  const delDia=k=>S.caja.filter(c=>c.f===k), ing=c=>c.t!=='Gasto';
+  const suma=(l,fn)=>l.reduce((a,c)=>a+(fn(c)?c.m:0),0);
+  const res=l=>({...Object.fromEntries(MEDIOS.map(md=>[md[0],suma(l,c=>ing(c)&&c.med===md[0])])), gastos:suma(l,c=>!ing(c)), cobrado:suma(l,ing)});
+  const dia=delDia(sel), r=res(dia), efNeto=r.efectivo-suma(dia,c=>!ing(c)&&c.med==='efectivo');
+  const diasMes=[...new Set(S.caja.filter(c=>c.f.startsWith(mes)).map(c=>c.f))].sort().reverse(), rm=res(S.caja.filter(c=>c.f.startsWith(mes)));
+  const pend=S.orders.reduce((a,o)=>a+svc(o.svc).precio-o.sena,0);
+  const fecha=k=>cap(new Date(k+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}));
+  return `<div class="grid">
+  <div class="row" style="flex-wrap:wrap"><h3>${sel===HOY.k?'Hoy · ':''}${fecha(sel)}</h3>
+    <span style="display:flex;gap:8px;align-items:center"><button class="btn ghost sm" data-act="cajaDia" data-v="-1" aria-label="Día anterior">‹</button><input type="date" id="caja-fecha" value="${sel}" max="${HOY.k}" style="width:auto"><button class="btn ghost sm" data-act="cajaDia" data-v="1" aria-label="Día siguiente" ${sel>=HOY.k?'disabled':''}>›</button>${sel!==HOY.k?'<button class="btn ghost sm" data-act="cajaHoy">Hoy</button>':''}</span></div>
+  <div class="grid kpis">
+    <div class="box kpi"><b class="num">${$(r.cobrado)}</b><span class="mute small">Cobrado en el día</span></div>
+    ${MEDIOS.map(md=>`<div class="box kpi"><b class="num">${$(r[md[0]])}</b><span class="mute small">${md[1]}</span></div>`).join('')}
+    <div class="box kpi"><b class="num" style="color:var(--bad)">${$(r.gastos)}</b><span class="mute small">Gastos del día</span></div>
+  </div>
+  <div class="agenda">
+    <div class="box grid">
+      <div class="row"><h3>Movimientos del día</h3><span class="pill">${dia.length}</span></div>
+      ${dia.length?`<div class="tw"><table class="mov"><thead><tr><th>Hora</th><th>Concepto</th><th>Medio</th><th class="r">Monto</th></tr></thead><tbody>
+      ${dia.slice().reverse().map(c=>`<tr><td class="num mute">${c.h}</td><td><span class="pill ${c.t==='Saldo'?'ok':c.t==='Gasto'?'bad':'gold'}">${c.t}</span> ${esc(c.d)}</td><td>${medN(c.med)}</td><td class="r num" style="color:${ing(c)?'inherit':'var(--bad)'}">${ing(c)?'':'− '}${$(c.m)}</td></tr>`).join('')}
+      </tbody></table></div>`:'<div class="empty">Sin movimientos este día.</div>'}
+      <div class="row small"><span class="mute">Efectivo que debería haber en la caja del local (cobros − gastos en efectivo)</span><b class="num">${$(efNeto)}</b></div>
+    </div>
+    <div class="box grid">
+      <h3>Registrar movimiento</h3>
+      <div class="chips">${['Ingreso','Gasto'].map(x=>`<button class="chip" data-act="movTipo" data-v="${x}" aria-pressed="${(S.movTipo||'Ingreso')===x}">${x}</button>`).join('')}</div>
+      <label class="field"><span>Concepto</span><input id="mv-d" placeholder="${(S.movTipo||'Ingreso')==='Gasto'?'Ej.: compra de microfibras':'Ej.: lavado sin turno'}"></label>
+      <label class="field"><span>Monto</span><input id="mv-m" inputmode="numeric" placeholder="Ej.: 25000"></label>
+      <div class="field"><span>Medio</span><div class="chips">${MEDIOS.map(md=>`<button class="chip" data-act="movMed" data-v="${md[0]}" aria-pressed="${(S.movMed||'efectivo')===md[0]}">${md[1]}</button>`).join('')}</div></div>
+      <button class="btn" data-act="movAdd">Guardar en ${sel===HOY.k?'el día de hoy':fecha(sel)}</button>
+      <p class="small mute">Las señas de la app entran solas por Mercado Pago, y los saldos se registran al entregar el vehículo.</p>
+    </div>
+  </div>
+  <div class="box grid">
+    <div class="row"><button class="btn ghost sm" data-act="cajaMes" data-v="-1" aria-label="Mes anterior">‹</button><h3>Resumen de ${cap(new Date(y,m-1,1).toLocaleDateString('es-AR',{month:'long',year:'numeric'}))}</h3><button class="btn ghost sm" data-act="cajaMes" data-v="1" aria-label="Mes siguiente">›</button></div>
+    <div class="tw"><table class="resumen"><thead><tr><th>Día</th>${MEDIOS.map(md=>`<th class="r">${md[1]}</th>`).join('')}<th class="r">Gastos</th><th class="r">Neto</th></tr></thead><tbody>
+    ${diasMes.map(k=>{ const x=res(delDia(k)); return `<tr class="${k===sel?'sel':''}"><td><button class="link" data-act="cajaVer" data-v="${k}">${new Date(k+'T12:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})}</button></td>${MEDIOS.map(md=>`<td class="r num">${x[md[0]]?$(x[md[0]]):'<span class="mute">—</span>'}</td>`).join('')}<td class="r num" style="color:var(--bad)">${x.gastos?'− '+$(x.gastos):'<span class="mute">—</span>'}</td><td class="r num"><b>${$(x.cobrado-x.gastos)}</b></td></tr>`; }).join('')||'<tr><td colspan="7" class="mute">Sin movimientos este mes.</td></tr>'}
+    </tbody><tfoot><tr><td><b>Total del mes</b></td>${MEDIOS.map(md=>`<td class="r num"><b>${$(rm[md[0]])}</b></td>`).join('')}<td class="r num" style="color:var(--bad)"><b>− ${$(rm.gastos)}</b></td><td class="r num"><b>${$(rm.cobrado-rm.gastos)}</b></td></tr></tfoot></table></div>
+    <p class="small mute">Saldos pendientes de los vehículos en el taller: <b class="num">${$(pend)}</b> (se cobran al entregar).</p>
+  </div></div>`;
+}
+function viewPanel(){
+  const tabs=[['turnos','Turnos'],['tablero','Taller'],['costos','Servicios y costos'],['emps','Empleados'],['caja','Caja']], act=S.panelTab==='ingreso'?'turnos':S.panelTab;
+  const f={tablero:pTablero,turnos:pTurnos,ingreso:pIngreso,costos:pCostos,emps:pEmps,caja:pCaja}[S.panelTab];
+  return `<div class="wrap panel"><nav class="ptabs">${tabs.map(t=>`<button data-act="ptab" data-v="${t[0]}" aria-pressed="${act===t[0]}">${t[1]}</button>`).join('')}</nav>${f()}</div>`;
+}
+
+/* ---------- motor ---------- */
+function render(){
+  const part=S._part; S._part=null;
+  if(part && S.view==='web' && document.getElementById('wp-'+part)) return webPart(part);
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===S.view));
+  document.getElementById('root').innerHTML = S.view==='web'?viewWeb():S.view==='app'?viewApp():viewPanel();
+  if(S.view==='web'){ initReveal(); initRaya(); cargarImgs(); mountCot(); drawQR(); }
+  if(S.view==='panel' && S.panelTab==='ingreso' && S.ing.turno){
+    Check3D.mount(document.getElementById('chk3d'), S.ing.danos, S.ing.pend, (COLORES.find(c=>c[0]===S.ing.color)||COLORES[0])[2], S.ing.tipo, S.ing.modelo);
+    initSig();
+  }
+}
+
+function initSig(){
+  const c=document.getElementById('sig'); if(!c) return;
+  const r=c.getBoundingClientRect(), k=Math.min(devicePixelRatio||1,2);
+  c.width=r.width*k; c.height=r.height*k;
+  const x=c.getContext('2d'); x.scale(k,k); x.lineWidth=2.2; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#111';
+  if(S.ing.firma){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0,r.width,r.height); im.src=S.ing.firma; }
+  let on=false;
+  const pt=e=>{ const b=c.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
+  c.addEventListener('pointerdown',e=>{ on=true; c.setPointerCapture(e.pointerId); const [a,b]=pt(e); x.beginPath(); x.moveTo(a,b); });
+  c.addEventListener('pointermove',e=>{ if(!on) return; const [a,b]=pt(e); x.lineTo(a,b); x.stroke(); });
+  c.addEventListener('pointerup',()=>{ if(!on) return; on=false; S.ing.firma=c.toDataURL(); });
+}
+
+/* ---------- auto 3D del check-in: un modelo genérico por tipo de vehículo, girar 360°, tocar y marcar el daño ---------- */
+const Check3D = (()=>{
+  let ready=false, failed=false, loaded=false, R, scene, cam, ctl, car=null, box, ctr, sz, u=.05, marks, floor, ring, host=null, ro, raf=0, down=null, ptrs=0;
+  let list=[], pend=null, color=0x050506, tipo=null, key=null, data=null;
+  const models={}, texCache={}, fb={}, malos={};
+  function aviso(t){ const a=host&&host.querySelector('.v3d-aviso'); if(a){ a.hidden=!t; a.textContent=t||''; } }
+  function studio(pm){
+    const env=new THREE.Scene();
+    env.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40), new THREE.MeshBasicMaterial({color:0x0a0a0b, side:THREE.BackSide})));
+    [[14,1.6,0,9,0,0xffffff,9],[14,.9,0,8,5,0xffffff,6],[14,.9,0,8,-5,0xffffff,6],[2.5,7,-10,3,2,0xffffff,5],[2.5,7,10,3,-2,0xe9c47a,4],[9,1,0,2.2,11,0xffffff,3],[9,1,0,2.2,-11,0xffffff,3]]
+      .forEach(([w,h,x,y,z,c,k])=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k), side:THREE.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); env.add(m); });
+    return pm.fromScene(env,.03).texture;
+  }
+  function build(){
+    R=new THREE.WebGLRenderer({antialias:true});
+    R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.1;
+    scene=new THREE.Scene(); scene.background=new THREE.Color(0x0d0d0f);
+    const pm=new THREE.PMREMGenerator(R); scene.environment=studio(pm); pm.dispose();
+    scene.add(new THREE.HemisphereLight(0xffffff,0x202024,.6));
+    cam=new THREE.PerspectiveCamera(35,4/3,.05,200); cam.position.set(5,3,-5);
+    ctl=new THREE.OrbitControls(cam,R.domElement);
+    ctl.enableDamping=true; ctl.dampingFactor=.12; ctl.enablePan=false; ctl.maxPolarAngle=Math.PI/2-.03; ctl.minPolarAngle=.02;
+    marks=new THREE.Group(); scene.add(marks);
+    floor=new THREE.Mesh(new THREE.CircleGeometry(1,72), new THREE.MeshStandardMaterial({color:0x060607, roughness:.55, metalness:0, envMapIntensity:.3}));
+    floor.rotation.x=-Math.PI/2; floor.position.y=-.002; scene.add(floor);
+    ring=new THREE.Mesh(new THREE.RingGeometry(.97,.975,96), new THREE.MeshBasicMaterial({color:0xc9a45c})); ring.rotation.x=-Math.PI/2; scene.add(ring);
+    const el=R.domElement;
+    el.addEventListener('pointerdown',e=>{ ptrs++; down = ptrs>1 ? null : {x:e.clientX,y:e.clientY,t:performance.now()}; });
+    window.addEventListener('pointerup',e=>{
+      ptrs=Math.max(0,ptrs-1);
+      if(down && e.target===el && Math.hypot(e.clientX-down.x,e.clientY-down.y)<8 && performance.now()-down.t<600) pick(e);
+      down=null;
+    });
+    window.addEventListener('pointercancel',()=>{ ptrs=0; down=null; });
+    ro=new ResizeObserver(resize);
+    ready=true;
+  }
+  // Los modelos vienen en centímetros, mirando a +z. Se pasan a metros y se giran para que miren a -z (lado derecho = +x).
+  function prepare(buf){
+    const g=new THREE.FBXLoader().parse(buf,'');
+    const paint=new THREE.MeshPhysicalMaterial({color, metalness:.55, roughness:.32, clearcoat:1, clearcoatRoughness:.05});
+    const mk={
+      windows:()=>new THREE.MeshPhysicalMaterial({color:0x0b0d12, metalness:.2, roughness:.04, clearcoat:1}),
+      headlights:()=>new THREE.MeshStandardMaterial({color:0xeef0f4, emissive:0x9aa0aa, metalness:.3, roughness:.2}),
+      'rear lights':()=>new THREE.MeshStandardMaterial({color:0x8a0a0a, emissive:0x5a0000, roughness:.3}),
+      wheels:()=>new THREE.MeshStandardMaterial({color:0xc4c6cc, metalness:1, roughness:.28}),
+      tires:()=>new THREE.MeshStandardMaterial({color:0x111111, roughness:.9}),
+      'body black':()=>new THREE.MeshStandardMaterial({color:0x0c0c0d, metalness:.1, roughness:.6}),
+      'body white':()=>new THREE.MeshStandardMaterial({color:0xb8bac0, metalness:.9, roughness:.3})
+    };
+    g.traverse(o=>{
+      if(!o.isMesh) return;
+      const conv=m=>{ const f=mk[m.name]; const n=f?f():paint; n.name=m.name; return n; };
+      o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
+    });
+    g.scale.setScalar(.01);
+    const wrap=new THREE.Group(); wrap.add(g); wrap.rotation.y=Math.PI; wrap.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(wrap), c=b.getCenter(new THREE.Vector3());
+    wrap.position.set(-c.x,-b.min.y,-c.z); wrap.userData.paint=paint;
+    return wrap;
+  }
+  // Modelos realistas de Sketchfab, ya aligerados (sin interior ni texturas). Cada material recibe un rol según su nombre.
+  function prepareGLB(g, cfg){
+    const paint=new THREE.MeshPhysicalMaterial({color, metalness:.55, roughness:.3, clearcoat:1, clearcoatRoughness:.04});
+    const mats={
+      chrome:new THREE.MeshStandardMaterial({color:0xd6d8dd, metalness:1, roughness:.12}),
+      steel:new THREE.MeshStandardMaterial({color:0x3c3e43, metalness:.8, roughness:.35}),
+      plastic:new THREE.MeshStandardMaterial({color:0x111214, metalness:.1, roughness:.55}),
+      tire:new THREE.MeshStandardMaterial({color:0x121212, roughness:.9}),
+      window:new THREE.MeshPhysicalMaterial({color:0x07090c, metalness:.2, roughness:.03, clearcoat:1}),
+      lens:new THREE.MeshPhysicalMaterial({color:0xdfe3ea, metalness:.4, roughness:.05, clearcoat:1}),
+      red:new THREE.MeshStandardMaterial({color:0x8a0a0a, emissive:0x4a0000, roughness:.2})
+    };
+    const role=n=>{
+      if(cfg.paint.test(n)) return 'paint';
+      if(cfg.plastic && cfg.plastic.test(n)) return 'plastic';
+      if(cfg.steel && cfg.steel.test(n)) return 'steel';
+      if(/tire|tyre|pneu|rubber/i.test(n)) return 'tire';
+      if(/red|vermelh|tail|lantern|rear_light/i.test(n)) return 'red';
+      if(cfg.window ? cfg.window.test(n) : /window|vidros?(_1)?$/i.test(n)) return 'window';
+      if(/light|farol|lamp|lens|amber|glass/i.test(n)) return 'lens';
+      if(/chrom|cromad|silver|titanium|rim|roda|wheel|alloy|disk/i.test(n)) return 'chrome';
+      return 'plastic';
+    };
+    g.traverse(o=>{
+      if(!o.isMesh) return;
+      if(!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+      const conv=m=>{ const r=role(m.name||''); if(r==='paint') return paint; const c=mats[r].clone(); c.name=m.name; c.userData.role=r; return c; };
+      o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material);
+    });
+    paint.userData.role='paint';
+    if(cfg.ds) g.traverse(o=>{ if(o.isMesh) [].concat(o.material).forEach(m=>m.side=THREE.DoubleSide); });
+    g.updateMatrixWorld(true);
+    if(cfg.len){ const s0=new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.scale.multiplyScalar(cfg.len/Math.max(s0.x,s0.z)); }
+    const wrap=new THREE.Group(); wrap.add(g);
+    wrap.rotation.y={'+z':Math.PI,'-z':0,'+x':Math.PI/2,'-x':-Math.PI/2}[cfg.front];
+    wrap.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(wrap), c=b.getCenter(new THREE.Vector3());
+    wrap.position.set(-c.x,-b.min.y,-c.z); wrap.updateMatrixWorld(true);
+    const wheels=[];
+    wrap.traverse(o=>{ if(o.isMesh && !Array.isArray(o.material) && o.material.userData.role==='tire'){ const bb=new THREE.Box3().setFromObject(o); const sz=bb.getSize(new THREE.Vector3()); if(sz.z<1.2) wheels.push({c:bb.getCenter(new THREE.Vector3()), r:Math.max(sz.y,sz.z)/2}); } });
+    wrap.userData.paint=paint; wrap.userData.wheels=wheels;
+    return wrap;
+  }
+  function getData(){
+    if(!data) data=fetch('assets/vehiculos.json').then(r=>{ if(!r.ok) throw 0; return r.json(); }).catch(e=>{ data=null; throw e; });
+    return data;
+  }
+  // Libera de memoria los modelos que no se están usando (en la tablet no entran todos juntos).
+  function purge(keep){
+    Object.keys(models).forEach(k=>{ if(k===keep) return;
+      models[k].traverse(o=>{ if(o.isMesh){ o.geometry.dispose(); [].concat(o.material).forEach(m=>m.dispose()); } });
+      delete models[k]; });
+  }
+  function use(t){
+    key=t; loaded=false; msg('Cargando vehículo…');
+    if(car){ scene.remove(car); car=null; }
+    while(marks.children.length) marks.remove(marks.children[0]);
+    const go=()=>{
+      if(key!==t) return;
+      car=models[t]; car.userData.paint.color.setHex(color); scene.add(car); car.updateMatrixWorld(true);
+      box=new THREE.Box3().setFromObject(car); ctr=box.getCenter(new THREE.Vector3()); sz=box.getSize(new THREE.Vector3());
+      const L=sz.length(); u=L*.011;
+      floor.scale.setScalar(L*.62); ring.scale.setScalar(L*.62);
+      ctl.target.set(ctr.x, sz.y*.42, ctr.z); ctl.minDistance=L*.5; ctl.maxDistance=L*2.2;
+      loaded=true; setView('tres'); sync(); msg(null);
+    };
+    if(models[t]) return go();
+    purge(null);
+    const bytes=s=>{ const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; };
+    // Si falla un modelo, solo ese queda sin cargar: al volver a abrirlo se reintenta y los demás siguen funcionando.
+    const fail=e=>{ console.warn('Modelo 3D', t, e); if(key!==t) return; const det=String(e&&(e.message||e)||'error').slice(0,120);
+      if(cfg && !t.startsWith('g:')){ malos[t]=det; const alt=Object.keys(MODELOS).find(k=>MODELOS[k].tipo===cfg.tipo && !malos[k]) || (cfg.tipo==='moto'?null:'g:'+cfg.tipo);
+        if(alt){ fb[t]={g:alt, m:'No se pudo cargar el '+cfg.n+' ('+det+'). Se muestra '+(MODELOS[alt]?'el '+MODELOS[alt].n:'el genérico')+' mientras tanto.'}; aviso(fb[t].m); key=null; use(alt); return; } }
+      key=null; msg('No se pudo cargar este modelo ('+det+'). Volvé a abrirlo para reintentar.'); };
+    const ok=build=>{ try{ models[t]=build(); go(); }catch(e){ fail(e); } };
+    const cfg=MODELOS[t];
+    if(cfg){
+      const files=cfg.files||[t]; let done=0;
+      msg('Cargando '+cfg.n+'…');
+      Promise.all(files.map(f=>fetch('assets/'+f+'.txt').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status+' '+f); return r.text(); })
+          .then(s=>{ done++; if(key===t && files.length>1) msg('Cargando '+cfg.n+'… '+Math.round(done/files.length*100)+'%'); return s; })))
+        .then(parts=>{ let bin=atob(parts.join('').replace(/\s/g,'')); parts=null; const buf=bytes(bin); bin=null;
+          new THREE.GLTFLoader().parse(buf,'',g=>ok(()=>prepareGLB(g.scene,cfg)),fail); })
+        .catch(fail);
+      return;
+    }
+    getData().then(J=>ok(()=>prepare(bytes(atob(J[t.slice(2)]))))).catch(fail);
+  }
+  function msg(t){ if(!host) return; const m=host.querySelector('.v3d-msg'); if(!m) return; m.hidden=!t; if(t) m.textContent=t; }
+  function resize(){ if(!host) return; const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); }
+  function loop(){ if(!R.domElement.isConnected){ raf=0; return; } ctl.update(); R.render(scene,cam); raf=requestAnimationFrame(loop); }
+  function setView(v){
+    const dir={tres:[.8,.45,-.9],frente:[0,.3,-1],atras:[0,.3,1],izq:[-1,.25,0],der:[1,.25,0],arriba:[0,1,.002]}[v]||[.8,.45,-.9];
+    const d=new THREE.Vector3().fromArray(dir).normalize().multiplyScalar(sz.length()*1.4);
+    cam.position.copy(ctl.target).add(d); ctl.update();
+  }
+  function classify(p,n,obj,mat){
+    const names=(obj.name||'').toLowerCase(), r=mat&&mat.userData.role;
+    const m=r==='tire'?'tires':r==='window'?'windows':r==='lens'||r==='red'?'lights':(mat&&mat.name||'').toLowerCase();
+    const nz=(p.z-box.min.z)/sz.z, ny=(p.y-box.min.y)/sz.y, side=p.x<ctr.x?'izq.':'der.', ax=Math.abs(n.x);
+    const del=nz<.5;
+    const wh=(car.userData.wheels||[]).find(w=>Math.hypot(p.y-w.c.y,p.z-w.c.z)<w.r*1.05 && Math.abs(p.x-w.c.x)<.3);
+    if(tipo==='moto'){
+      if(/wheel/.test(names) || wh) return `${/tire/.test(m)?'Cubierta':'Llanta'} ${del?'delantera':'trasera'}`;
+      if(/window/.test(m)) return 'Cúpula / parabrisas';
+      if(/light|glass/.test(m)) return `Óptica ${del?'delantera':'trasera'}`;
+      if(r==='paint'){
+        if(nz<.22) return ny<.45 ? 'Guardabarros delantero' : 'Carenado frontal';
+        if(nz<.52) return n.y>.5 && ny>.6 ? 'Tanque' : `Carenado lateral ${side}`;
+        return nz>.85 && ny<.6 ? 'Guardabarros trasero' : `Colín ${side}`;
+      }
+      if(nz<.35 && ny>.6) return 'Manillar / tablero';
+      if(ny<.5) return 'Motor / escape';
+      return 'Asiento';
+    }
+    if(/wheel/.test(names) || wh) return `${/tire/.test(m)?'Cubierta':'Llanta'} ${del?'del.':'tras.'} ${side}`;
+    if(/window/.test(m)) return ax>.5 ? `Vidrio lateral ${side}` : del ? 'Parabrisas' : 'Luneta';
+    if(/light|glass/.test(m)) return `Óptica ${del?'delantera':'trasera'} ${side}`;
+    if(n.y>Math.max(.55,ax) && ny>.35){
+      if(tipo==='pickup' && nz>.55) return 'Caja de carga';
+      if(nz<(tipo==='van'?.14:.3)) return 'Capot';
+      if(tipo==='sedan' && nz>.74) return 'Baúl';
+      return 'Techo';
+    }
+    if(ax>=.5){
+      if(ny<.2) return `Zócalo ${side}`;
+      if(tipo==='pickup' && nz>.55) return `Lateral de caja ${side}`;
+      if(tipo==='van' && nz>.32) return `Lateral ${side}`;
+      return nz<.28 ? `Guardabarros del. ${side}` : nz<.68 ? `Puerta ${side}` : `Guardabarros tras. ${side}`;
+    }
+    if(del) return 'Paragolpes delantero';
+    if(ny<.42) return 'Paragolpes trasero';
+    return {pickup:'Portón de caja', sedan:'Baúl'}[tipo] || 'Portón trasero';
+  }
+  function pick(e){
+    if(!loaded) return;
+    const r=R.domElement.getBoundingClientRect();
+    const ray=new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), cam);
+    const hit=ray.intersectObject(car,true)[0]; if(!hit) return;
+    const n=hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0,1,0);
+    if(n.dot(ray.ray.direction)>0) n.negate();
+    const mat=Array.isArray(hit.object.material) ? hit.object.material[hit.face?hit.face.materialIndex:0] : hit.object.material;
+    const r3=v=>Math.round(v*1000)/1000;
+    Check3D.onPick({p:hit.point.toArray().map(r3), n:n.toArray().map(r3), zona:classify(hit.point,n,hit.object,mat)});
+  }
+  function numTex(k,white){
+    const key=k+(white?'w':''); if(texCache[key]) return texCache[key];
+    const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+    x.fillStyle=white?'#f4f4f6':'#c9a45c'; x.beginPath(); x.arc(64,64,58,0,Math.PI*2); x.fill();
+    x.lineWidth=6; x.strokeStyle='#0a0a0b'; x.stroke();
+    x.fillStyle='#0a0a0b'; x.font='700 64px "Barlow Condensed",Arial,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(String(k),64,68);
+    const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return texCache[key]=t;
+  }
+  function arrow(d,k,white){
+    const g=new THREE.Group(), mat=new THREE.MeshBasicMaterial({color:white?0xffffff:0xc9a45c, toneMapped:false});
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(u*.9,u*3,20),mat); cone.rotation.x=Math.PI; cone.position.y=u*1.5;
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(u*.28,u*.28,u*4,12),mat); shaft.position.y=u*5;
+    const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:numTex(k,white), depthTest:false, toneMapped:false, transparent:true}));
+    tag.scale.set(u*3.6,u*3.6,1); tag.position.y=u*9; tag.renderOrder=5;
+    g.add(cone,shaft,tag); g.position.fromArray(d.p);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3().fromArray(d.n).normalize());
+    return g;
+  }
+  function sync(){
+    if(!loaded) return;
+    while(marks.children.length) marks.remove(marks.children[0]);
+    list.forEach((d,i)=>{ if(d.p) marks.add(arrow(d,i+1,false)); });
+    if(pend&&pend.p) marks.add(arrow(pend,list.length+1,true));
+  }
+  return {
+    onPick(){},
+    view(v){ if(loaded) setView(v); },
+    mount(el, danos, pendiente, hex, t, k){
+      if(!el) return;
+      host=el; list=danos||[]; pend=pendiente; color=hex;
+      if(failed){ msg('No se pudo cargar el vehículo 3D.'); return; }
+      try{
+        if(!window.THREE||!THREE.FBXLoader||!THREE.GLTFLoader||!THREE.OrbitControls) throw 0;
+        if(!ready) build();
+        el.appendChild(R.domElement); ro.disconnect(); ro.observe(el); resize();
+        tipo=t; let want=k; for(let i=0;i<9&&fb[want];i++) want=fb[want].g; aviso(fb[k]?fb[k].m:''); if(want!==key) use(want);
+        else if(loaded){ car.userData.paint.color.setHex(hex); msg(null); sync(); }
+        if(!raf) raf=requestAnimationFrame(loop);
+      }catch(err){ failed=true; msg('No se pudo cargar el vehículo 3D.'); }
+    }
+  };
+})();
+Check3D.onPick = d => {
+  if(S.view==='web'){ // cotizador: tocar una parte la suma o la saca
+    if(!pieza(d.zona)){ toast(d.zona+': esa parte no lleva PPF.'); return; }
+    const c=S.cot, i=c.items.findIndex(x=>x.zona===d.zona); c.paq=null;
+    if(i>=0) c.items.splice(i,1); else c.items.push({zona:d.zona,p:d.p,n:d.n});
+    return webPart('cot');
+  }
+  const p=S.ing.pend;
+  S.ing.pend = {tipo:'', sev:'Leve', nota:'', foto:null, ...(p||{}), p:d.p, n:d.n, zona:d.zona};
+  render();
+};
+
+function setPath(path,val){ const k=path.split('.'); let o=S; while(k.length>1) o=o[k.shift()]; o[k[0]]=val; }
+const A = {
+  view(v){ S.view=v; try{history.replaceState(null,'','#'+v)}catch(e){} window.scrollTo(0,0); },
+  goBook(v){ S.view='app'; S.appTab='turno'; S.bk={step:1,svc:v||null,tipo:null,marca:'',modelo:'',pat:'',dia:null,hora:null}; window.scrollTo(0,0); },
+  appTab(v){ S.appTab=v; },
+  ptab(v){ S.panelTab=v; },
+  cotOn(){ S.cot.on=true; S._part='cot'; },
+  cotTipo(v){ S.cot={...S.cot, tipo:v, items:[], on:true}; S._part='cot'; },
+  cotPaq(v){ S.cot.paq=v||null; S._part='cot'; },
+  cotReservar(){ const t=cotTotal(), tp=S.cot.tipo; A.goBook('ppf'); S.bk.tipo=tp; toast('Cotización PPF: '+$(t)+'. Completá tus datos para reservar.'); },
+  galF(v){ S.galF=v; S._part='gal'; },
+  baSel(v){ S.baSel=v; S._part='ba'; },
+  garVer(){ S.garCod=document.getElementById('gar-cod').value.trim().toUpperCase(); S._part='gar'; },
+  wa(){ toast('Acá se abre el WhatsApp del local (número a definir).'); },
+  cajaDia(v){ const d=new Date(S.cajaSel+'T12:00'); d.setDate(d.getDate()+(+v)); const k=iso(d); if(k<=HOY.k){ S.cajaSel=k; S.cajaMes=k.slice(0,7); } },
+  cajaHoy(){ S.cajaSel=HOY.k; S.cajaMes=HOY.k.slice(0,7); },
+  cajaVer(v){ S.cajaSel=v; window.scrollTo(0,0); },
+  cajaMes(v){ const [y,m]=S.cajaMes.split('-').map(Number); S.cajaMes=iso(new Date(y,m-1+(+v),1)).slice(0,7); },
+  movTipo(v){ S.movTipo=v; },
+  movMed(v){ S.movMed=v; },
+  movAdd(){ const d=document.getElementById('mv-d').value.trim(), m=Number(document.getElementById('mv-m').value.replace(/[^\d]/g,''))||0;
+    if(!d||!m){ toast('Completá concepto y monto.'); return; }
+    const now=new Date(), h=S.cajaSel===HOY.k?String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'):'12:00';
+    S.caja.push({f:S.cajaSel,h,t:S.movTipo||'Ingreso',d,m,med:S.movMed||'efectivo'}); S.caja.sort((a,b)=>(a.f+a.h).localeCompare(b.f+b.h)); toast((S.movTipo||'Ingreso')+' registrado.'); },
+  cobrar(v){ S.cobrando=S.cobrando==v?null:+v; },
+  costTab(v){ S.costTab=v; },
+  recSel(v){ S.recSel=v; },
+  verReceta(v){ S.recSel=v; S.costTab='recetas'; },
+  recDel(v){ delete S.recetas[S.recSel][v]; },
+  recAdd(){ const k=document.getElementById('rec-add').value, p=S.prods.find(x=>x.id===k); S.recetas[S.recSel][k]=p.u==='u'||p.u==='m'?1:100; },
+  prodAdd(){ const g=id=>document.getElementById(id).value.trim(), nm=s=>Number(String(s).replace(',','.').replace(/[^\d.]/g,''))||0;
+    const n=g('np-n'), pres=nm(g('np-pres')), precio=nm(g('np-pre'));
+    if(!n||!pres||!precio){ toast('Completá nombre, presentación y precio.'); return; }
+    S.prods.push({id:'p'+(S.nid++),n,cat:g('np-cat'),u:g('np-u'),pres,precio,stock:nm(g('np-st')),min:1}); toast(n+' agregado al inventario.'); },
+  bkSvc(v){ S.bk.svc=v; },
+  bkDia(v){ S.bk.dia=v; S.bk.hora=null; },
+  bkHora(v){ S.bk.hora=v; },
+  bkBack(){ S.bk.step--; },
+  bkNext(){ const b=S.bk; if(b.step===2&&!(b.tipo&&b.marca.trim()&&b.modelo.trim()&&b.pat.trim())){ toast('Completá tipo de vehículo, marca, modelo y patente.'); return; } b.step++; },
+  bkTipo(v){ S.bk.tipo=v; },
+  bkPay(){ const b=S.bk, s=svc(b.svc), veh=b.marca.trim()+' '+b.modelo.trim();
+    S.turnos.push({id:S.nid++,cli:'Vos',veh,tipo:b.tipo,pat:b.pat.trim().toUpperCase(),svc:b.svc,dia:b.dia,f:DAYK[DAYS.indexOf(b.dia)],hora:b.hora,sena:sena(s),estado:'Confirmado',mine:true});
+    S.caja.push({f:HOY.k,h:String(new Date().getHours()).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),t:'Seña',d:veh+' · '+s.name,m:sena(s),med:'mp'}); b.step=5; toast('Seña acreditada. El turno ya está en la agenda del panel.'); },
+  bkReset(){ S.bk={step:1,svc:null,tipo:null,marca:'',modelo:'',pat:'',dia:null,hora:null}; S.appTab='inicio'; },
+  advance(v){ const o=S.orders.find(x=>x.id==v); o.stage++; toast(o.veh+': '+stg(o)[0]); },
+  deliver(v){ const [id,med]=String(v).split('|'), i=S.orders.findIndex(x=>x.id==id), o=S.orders[i], s=svc(o.svc), now=new Date();
+    Object.entries(S.recetas[s.id]||{}).forEach(([k,q])=>{ const p=S.prods.find(x=>x.id===k); if(p) p.stock=Math.max(0,p.stock-q/p.pres); });
+    S.caja.push({f:HOY.k,h:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),t:'Saldo',d:o.veh+' · '+s.name,m:s.precio-o.sena,med:med||'efectivo'});
+    const tu=S.turnos.find(x=>x.pat===o.pat&&x.estado==='En taller'); if(tu) tu.estado='Entregado';
+    S.orders.splice(i,1); S.entregados++; S.cobrando=null; toast('Vehículo entregado. Saldo cobrado en '+medN(med).toLowerCase()+'.'); },
+  ingStart(v){ const t=S.turnos.find(x=>x.id===+v), mk=modeloPara(t.veh,t.tipo); S.ing={tipo:MODELOS[mk]?MODELOS[mk].tipo:(t.tipo||'sedan'),modelo:mk,turno:+v,km:'',comb:'1/2',mic:'',chk:{},obj:'',obs:'',danos:[],pend:null,color:'Negro',firma:null,paso:1}; S.panelTab='ingreso'; },
+  ingCambiar(){ S.ing.cambiar=!S.ing.cambiar; },
+  ingModelo(v){ if(S.ing.danos.length||S.ing.pend){ toast('Para cambiar el modelo, primero borrá los daños marcados.'); return; } S.ing.modelo=v; },
+  ingPaso(v){ if(S.ing.pend && +v!==2){ toast('Guardá o cancelá el daño que estás cargando.'); return; } S.ing.paso=+v; window.scrollTo(0,0); },
+  ingCancel(){ S.ing.turno=null; S.ing.pend=null; S.panelTab='turnos'; },
+  calMes(v){ const [y,m]=S.cal.mes.split('-').map(Number), d=new Date(y,m-1+(+v),1); S.cal.mes=iso(d).slice(0,7); },
+  calDia(v){ S.cal.sel=v; S.cal.mes=v.slice(0,7); },
+  turnoAbrir(v){ const t=S.turnos.find(x=>x.id===+v); if(t.estado==='Confirmado') A.ingStart(v); else S.panelTab='tablero'; window.scrollTo(0,0); },
+  tipo3d(v){ if(v===S.ing.tipo) return; if(S.ing.danos.length||S.ing.pend){ toast('Para cambiar el tipo de vehículo, primero borrá los daños marcados.'); return; } S.ing.tipo=v; S.ing.modelo=MODELO_DEF[v]||'g:'+v; },
+  dTipo(v){ S.ing.pend.tipo=v; },
+  dSev(v){ S.ing.pend.sev=v; },
+  dAdd(){ const d=S.ing.pend; if(!d.tipo){ toast('Elegí el tipo de daño.'); return; } S.ing.danos.push(d); S.ing.pend=null; toast('Daño '+S.ing.danos.length+' guardado.'); },
+  dCancel(){ S.ing.pend=null; },
+  dDel(v){ S.ing.danos.splice(+v,1); },
+  view3d(v){ Check3D.view(v); },
+  color3d(v){ S.ing.color=v; },
+  sigClear(){ S.ing.firma=null; },
+  ingOk(){
+    if(S.ing.pend){ toast('Guardá o cancelá el daño que estás cargando.'); return; }
+    if(!S.ing.firma){ toast('Falta la firma del cliente.'); return; }
+    const t=S.turnos.find(x=>x.id===S.ing.turno); t.estado='En taller';
+    S.orders.push({id:S.nid++,cli:t.cli,veh:t.veh,pat:t.pat,svc:t.svc,stage:0,mine:t.mine,sena:t.sena,check:S.ing});
+    S.ing={turno:null,chk:{},danos:[],pend:null}; S.panelTab='turnos'; toast(t.veh+' ingresó al taller.'); }
+};
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t||t.disabled) return; A[t.dataset.act](t.dataset.v); render(); });
+document.addEventListener('input',e=>{ const t=e.target;
+  if(t.id==='ba-rg'){ baSet(+t.value); return; }
+  if(t.dataset.filtro){ const q=t.value.trim().toLowerCase(), box=document.getElementById(t.dataset.filtro); let n=0; box.querySelectorAll('.mopt').forEach(b=>{ const ok=!q||b.dataset.n.includes(q); b.hidden=!ok; n+=ok; }); box.querySelector('.mvacio').hidden=n>0; return; }
+  if(t.dataset.bind) setPath(t.dataset.bind,t.value); if(t.dataset.chk) S.ing.chk[t.dataset.chk]=t.checked; });
+document.addEventListener('change',e=>{ const t=e.target;
+  if(t.id==='caja-fecha'){ if(t.value && t.value<=HOY.k){ S.cajaSel=t.value; S.cajaMes=t.value.slice(0,7); } render(); return; }
+  if(t.id==='ing-modelo'){
+    if(S.ing.danos.length||S.ing.pend){ toast('Para cambiar el modelo, primero borrá los daños marcados.'); render(); return; }
+    S.ing.modelo=t.value; render(); return;
+  }
+  if(t.id==='dn-foto' && t.files && t.files[0]){
+    const fr=new FileReader();
+    fr.onload=()=>{ const im=new Image(); im.onload=()=>{
+      const k=Math.min(1,640/Math.max(im.width,im.height)), cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*k); cv.height=Math.round(im.height*k); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      if(S.ing.pend){ S.ing.pend.foto=cv.toDataURL('image/jpeg',.8); render(); }
+    }; im.src=fr.result; };
+    fr.readAsDataURL(t.files[0]); return;
+  }
+  if(t.dataset.num){ setPath(t.dataset.num, Math.max(0, Number(String(t.value).replace(',','.').replace(/[^\d.]/g,''))||0)); render(); } });
+const h=location.hash.slice(1); if(['web','app','panel'].includes(h)) S.view=h;
+render();
+</script>
+</body></html>
