@@ -21,10 +21,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Michroma&display=swap">
 <link rel="stylesheet" href="estilos.css">
+<script>try{if(!location.hash&&!sessionStorage.introVista&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.introVista=1;document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro","intro-sale")},8000)}}catch(e){}</script>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><canvas></canvas></div>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#inicio" aria-label="PPF Mendoza, inicio"><img src="logo.png" width="646" height="240" alt="PPF Mendoza Car Detailing"></a>
+  <a class="logo" href="#inicio" aria-label="PPF Mendoza, inicio"><img src="logo.png" width="1076" height="400" alt="PPF Mendoza Car Detailing"></a>
   <nav aria-label="Secciones"><a href="#packs">Packs</a><a href="#cotizador">PPF en 3D</a><a href="#proceso">Cómo trabajamos</a><a class="btn sm" href="#turno">Pedir turno</a></nav>
 </div></header>
 
@@ -34,7 +36,7 @@
   <div class="wrap">
     <div class="stripes" aria-hidden="true"><span></span><span></span><span></span></div>
     <p class="label">Car detailing · Mendoza</p>
-    <h1>Protección<br>que se nota.</h1>
+    <h1><span class="ln"><span>Protección</span></span> <span class="ln"><span>que se nota.</span></span></h1>
     <p>Detailing, corrección de pintura, cerámico y película de protección PPF en Mendoza.</p>
     <div class="acciones"><a class="btn" href="#turno">Pedir turno</a><a class="btn ghost" href="#cotizador">Armá tu PPF en 3D</a></div>
   </div>
@@ -122,6 +124,7 @@
 </footer>
 <a class="wa" id="wa" hidden target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg></a>
 <div id="toast" role="status" hidden></div>
+<script src="intro.js"></script>
 <script src="datos.js"></script>
 <script src="visor3d.js"></script>
 <script src="pagina.js"></script>
